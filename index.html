@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Strumenti gratis nel browser: unisci PDF, dividi PDF, comprimi PDF, converti immagini in PDF, PDF in Word, Excel e PowerPoint, codice QR, password, calcolatori. I file restano sul tuo computer." />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#e5322d" />
+    <link rel="canonical" href="https://lestofatto.it/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LestoFatto" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:title" content="LestoFatto — Strumenti gratis nel browser" />
+    <meta property="og:description" content="Strumenti gratis nel browser: unisci PDF, dividi PDF, comprimi PDF, converti immagini in PDF, PDF in Word, Excel e PowerPoint, codice QR, password, calcolatori. I file restano sul tuo computer." />
+    <meta property="og:url" content="https://lestofatto.it/" />
+    <meta property="og:image" content="https://lestofatto.it/logo.svg" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="LestoFatto — Strumenti gratis nel browser" />
+    <meta name="twitter:description" content="PDF, immagini, audio, video, ZIP, QR, password e calcolatori gratis. Nessun file lascia il tuo computer." />
+    <meta name="twitter:image" content="https://lestofatto.it/logo.svg" />
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"LestoFatto","url":"https://lestofatto.it/","inLanguage":"it-IT","description":"Strumenti gratis nel browser: PDF, immagini, codici QR, password e calcolatori. I file restano sul tuo computer."}
+    </script>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"it-IT","mainEntity":[{"@type":"Question","name":"I miei file sono sicuri?","acceptedAnswer":{"@type":"Answer","text":"Sì. Tutti gli strumenti lavorano solo sul tuo computer, nel browser. Nessun file viene inviato a un server."}},{"@type":"Question","name":"Devo registrarmi o pagare?","acceptedAnswer":{"@type":"Answer","text":"No. Nessun account, nessuna email, nessun costo e nessun limite di utilizzo."}},{"@type":"Question","name":"Funziona da telefono?","acceptedAnswer":{"@type":"Answer","text":"Sì. Tutti gli strumenti si adattano allo schermo del telefono."}}]}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="apple-touch-icon" href="/logo.svg" />
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div></div>
+
+    <header class="nav reveal in">
+      <a class="logo" href="#top">
+        <img class="logo-mark-img" src="/logo.svg" alt="LestoFatto" width="32" height="32" />
+        Lesto<b>Fatto</b>
+      </a>
+      <nav class="nav-links">
+        <a href="#strumenti">Strumenti</a><a href="#come">Come funziona</a><a href="#faq">Domande</a>
+      </nav>
+      <a class="btn small" href="#strumenti">Inizia gratis</a>
+    </header>
+
+    <main id="top">
+      <section class="hero" id="heroSec">
+        <p class="pill reveal in"><span class="dot"></span> 28 strumenti · Gratis · Nel browser</p>
+        <h1 class="reveal in">Strumenti gratis<br /><span class="grad">per ogni giorno.</span></h1>
+        <p class="sub reveal in">PDF, documenti, immagini, audio, video, archivi ZIP, codici QR e calcolatori. I file non lasciano mai questo computer.</p>
+        <div class="hero-badges reveal in">
+          <span><svg class="badge-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg> Veloce</span><span><svg class="badge-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Privato</span><span><svg class="badge-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18.6 6.6a3.8 3.8 0 0 0-5.5 0L12 7.7l-1.1-1.1a3.8 3.8 0 1 0 5.5 5.5L12 12l4.4 4.4a3.8 3.8 0 1 0 2.2-9.8Z"/><path d="M12 12 7.6 7.7"/></svg> Senza limiti</span><span><svg class="badge-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg> Da PC e telefono</span>
+        </div>
+        <div class="searchbar reveal in">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" aria-label="Cerca uno strumento" placeholder="Cerca uno strumento… es. PDF, QR, mutuo" autocomplete="off" />
+        </div>
+      </section>
+
+      <section id="strumenti" class="tiles-wrap">
+        <div id="catBar" class="cat-bar" role="tablist" aria-label="Categorie"></div>
+        <div id="tiles"></div>
+      </section>
+
+      <!-- ============ PANEL ============ -->
+      <section id="tool" class="tool" hidden>
+        <button type="button" id="back" class="back">← Tutti gli strumenti</button>
+        <h2 id="toolTitle" class="tool-title"></h2>
+        <p id="toolDesc" class="tool-desc"></p>
+
+        <!-- file tools share this -->
+        <div id="fileTool" hidden>
+          <div id="drop" class="drop" tabindex="0" role="button" aria-label="Carica file">
+            <div class="drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+            <h2 id="dropTitle">Trascina qui i tuoi file</h2>
+            <p>oppure</p>
+            <button type="button" class="btn" id="pick">Seleziona file</button>
+            <input id="input" type="file" hidden />
+            <small>Restano solo sul tuo dispositivo.</small>
+          </div>
+
+          <div id="panel" class="panel" hidden>
+            <div class="panel-head">
+              <div><h2>I tuoi file</h2><p id="meta"></p></div>
+              <button type="button" id="clear" class="ghost">Svuota tutto</button>
+            </div>
+            <p class="hint" id="listHint"></p>
+            <ul id="list" class="list"></ul>
+
+            <div class="options" id="options"></div>
+
+            <div class="actions">
+              <label class="name-field"><span>Nome del file finale</span><input id="outName" type="text" maxlength="60" autocomplete="off" /></label>
+              <button type="button" id="run" class="btn big"><span class="btn-label" id="runLabel">Elabora</span><span class="btn-spin" aria-hidden="true"></span></button>
+            </div>
+            <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+            <p id="status" class="status" role="status"></p>
+            <div id="results" class="results"></div>
+          </div>
+        </div>
+
+        <!-- converter: image to PDF -->
+        <div id="convTool" class="formcard" hidden>
+          <div id="convDrop" class="drop" tabindex="0" role="button" aria-label="Carica immagini">
+            <div class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg></div>
+            <h2>Trascina qui le immagini</h2>
+            <p>oppure</p>
+            <button type="button" class="btn" id="convPick">Seleziona immagini</button>
+            <input id="convInput" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden />
+            <small>Ogni immagine diventa una pagina del PDF. Restano solo sul tuo dispositivo.</small>
+          </div>
+          <div id="convPanel" class="panel" hidden>
+            <div class="panel-head"><div><h2>I tuoi file</h2><p id="convMeta"></p></div><button type="button" id="convClear" class="ghost">Svuota tutto</button></div>
+            <p class="hint">Trascina le schede: l'ordine qui è l'ordine delle pagine nel PDF.</p>
+            <ul id="convList" class="list"></ul>
+            <div class="actions">
+              <label class="name-field"><span>Nome del file finale</span><input id="convName" type="text" maxlength="60" autocomplete="off" value="immagini-in-pdf" /></label>
+              <button type="button" id="convRun" class="btn big"><span class="btn-label" id="convRunLabel">Crea PDF</span><span class="btn-spin" aria-hidden="true"></span></button>
+            </div>
+            <div class="bar" aria-hidden="true"><i id="convBarFill"></i></div>
+            <p id="convStatus" class="status" role="status"></p>
+            <div id="convResults" class="results"></div>
+          </div>
+        </div>
+
+        <!-- HTML to PDF -->
+        <div id="htmlTool" class="formcard" hidden>
+          <label class="field"><span>Codice HTML della pagina</span><textarea id="htmlSrc" class="calc-textarea" rows="12" placeholder="<h1>Ciao</h1><p>Scrivi qui il codice HTML…</p>" autocomplete="off"></textarea></label>
+          <p class="hint">Si apre una nuova scheda con la pagina. Premi Ctrl+P (Cmd+P su Mac) e scegli «Salva come PDF».</p>
+          <button type="button" id="htmlPdfBtn" class="btn big">Apri anteprima di stampa</button>
+          <p id="htmlStatus" class="status" role="status"></p>
+        </div>
+
+        <!-- text to Word -->
+        <div id="textWordTool" class="formcard" hidden>
+          <label class="field"><span>Titolo (facoltativo)</span><input id="twTitle" type="text" placeholder="Es. Appunti della lezione" autocomplete="off" /></label>
+          <label class="field"><span>Testo (# per il titolo, ## per un sottotitolo, - per gli elenchi)</span><textarea id="twText" class="calc-textarea" rows="12" placeholder="Scrivi o incolla il testo qui…" autocomplete="off"></textarea></label>
+          <button type="button" id="twBtn" class="btn big"><span id="twBtnLabel">Scarica documento Word</span><span class="btn-spin" aria-hidden="true"></span></button>
+          <div id="twResults" class="results"></div>
+        </div>
+
+        <!-- QR -->
+        <div id="qrTool" class="formcard" hidden>
+          <label class="field"><span>Testo o link del codice QR</span><input id="qrText" type="text" placeholder="https://…" autocomplete="off" /></label>
+          <div class="qr-row">
+            <label class="field small"><span>Dimensione</span>
+              <select id="qrSize"><option value="512">Media</option><option value="1024" selected>Grande</option><option value="2048">Molto grande</option></select></label>
+            <label class="field small"><span>Colore</span><input id="qrColor" type="color" value="#14141f" /></label>
+          </div>
+          <div class="qr-preview"><div id="qrOut"></div><p id="qrHint">Scrivi qualcosa per vedere il codice.</p></div>
+          <button type="button" id="qrDownload" class="btn big" disabled><svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg> Scarica PNG</button>
+        </div>
+
+        <!-- password -->
+        <div id="passTool" class="formcard" hidden>
+          <div class="pass-out"><code id="passOut">—</code><button type="button" id="passCopy" class="ghost">Copia</button></div>
+          <label class="range-field"><span>Lunghezza: <b id="passLenVal">16</b></span><input id="passLen" type="range" min="6" max="64" value="16" /></label>
+          <div class="checks">
+            <label><input type="checkbox" id="pLower" checked /> minuscole</label>
+            <label><input type="checkbox" id="pUpper" checked /> MAIUSCOLE</label>
+            <label><input type="checkbox" id="pNum" checked /> numeri</label>
+            <label><input type="checkbox" id="pSym" checked /> simboli</label>
+          </div>
+          <div class="meter"><i id="meterFill"></i></div><p id="meterText" class="meter-text"></p>
+          <button type="button" id="passGen" class="btn big"><svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="m13 8 4 4-4 4"/></svg> Genera nuova password</button>
+        </div>
+
+        <!-- calculator -->
+        <div id="calcTool" class="formcard" hidden>
+          <div id="calcFields"></div>
+          <div id="calcOut" class="calc-out"></div>
+          <p class="hint">I valori si aggiornano mentre scrivi. I virgola e i punti sono accettati.</p>
+        </div>
+
+        <!-- SEO content + related tools (filled by JS per tool) -->
+        <section id="seoContent" class="seo" hidden>
+          <div id="seoBody"></div>
+          <div id="relatedTools" class="related"></div>
+        </section>
+      </section>
+
+      <section id="come" class="how">
+        <h2 class="reveal">Come funziona</h2>
+        <div class="cards">
+          <article class="card reveal"><span class="num">1</span><h3>Scegli lo strumento</h3><p>Apri la scheda che ti serve: unisci PDF, comprimi immagini, codice QR e altro.</p></article>
+          <article class="card reveal"><span class="num">2</span><h3>Aggiungi i dati</h3><p>Trascina i file o scrivi i numeri. Tutto resta sul tuo dispositivo.</p></article>
+          <article class="card reveal"><span class="num">3</span><h3>Scarica il risultato</h3><p>Il file si crea sul tuo computer. Lo scarichi subito, senza registrazione.</p></article>
+        </div>
+      </section>
+
+      <section class="trust reveal">
+        <h2>Perché usarli qui</h2>
+        <div class="trust-grid">
+          <div><b><svg class="badge-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Privacy vera</b><p>Nessun invio a server esterni. Chiudi la scheda e i file spariscono.</p></div>
+          <div><b><svg class="badge-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg> Veloce</b><p>Il lavoro avviene sul tuo dispositivo. Niente attese di caricamento.</p></div>
+          <div><b><svg class="badge-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 9.5V7a3 3 0 0 1 6 0v2.5"/><rect x="5" y="9" width="14" height="11" rx="2"/><path d="M9 15h6"/></svg> Gratis</b><p>Nessuna registrazione. Nessun limite di file o di dimensione.</p></div>
+          <div><b><svg class="badge-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 19L19 4M9.5 4H19v9.5"/></svg> Semplice</b><p>Tre passi chiari. Funziona anche da telefono, con il dito.</p></div>
+        </div>
+      </section>
+
+      <section id="faq" class="faq">
+        <h2 class="reveal">Domande frequenti</h2>
+        <div id="faqList"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p><b>LestoFatto</b> — Strumenti gratuiti che lavorano nel browser.</p>
+      <nav><a href="#strumenti">Strumenti</a><a href="#come">Come funziona</a><a href="#faq">Domande</a><a href="/privacy">Privacy</a><a href="/cookies">Cookie</a><a href="/about">Chi siamo</a><a href="/contact">Contatti</a></nav>
+      <small>I file restano sul tuo dispositivo. Nessun dato viene raccolto.</small>
+    </footer>
+
+    <div id="toasts" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
