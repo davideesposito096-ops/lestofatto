@@ -1,8 +1,8 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/(merge-pdf|split-pdf|compress-pdf|compress-image|convert-image-pdf|pdf-to-word|pdf-to-ppt|pdf-to-excel|convert-image|markdown-html|html-pdf|text-word|pdf-to-text|qr|password|bmi|salary|mortgage|vat|word-counter|percentage|convert-audio|convert-video|zip-tool|epub-to-pdf|pdf-to-epub|pdf-to-jpg|font-case)", "destination": "/index.html" },
-    { "source": "/(merge-pdf|split-pdf|compress-pdf|compress-image|convert-image-pdf|pdf-to-word|pdf-to-ppt|pdf-to-excel|convert-image|markdown-html|html-pdf|text-word|pdf-to-text|qr|password|bmi|salary|mortgage|vat|word-counter|percentage|convert-audio|convert-video|zip-tool|epub-to-pdf|pdf-to-epub|pdf-to-jpg|font-case)/", "destination": "/index.html" }
+    { "source": "/:tool(merge-pdf|split-pdf|compress-pdf|compress-image|convert-image-pdf|pdf-to-word|pdf-to-ppt|pdf-to-excel|convert-image|markdown-html|html-pdf|text-word|pdf-to-text|qr|password|bmi|salary|mortgage|vat|word-counter|percentage|convert-audio|convert-video|zip-tool|epub-to-pdf|pdf-to-epub|pdf-to-jpg|font-case)", "destination": "/index.html" },
+    { "source": "/:tool(merge-pdf|split-pdf|compress-pdf|compress-image|convert-image-pdf|pdf-to-word|pdf-to-ppt|pdf-to-excel|convert-image|markdown-html|html-pdf|text-word|pdf-to-text|qr|password|bmi|salary|mortgage|vat|word-counter|percentage|convert-audio|convert-video|zip-tool|epub-to-pdf|pdf-to-epub|pdf-to-jpg|font-case)/", "destination": "/index.html" }
   ],
   "headers": [
     {
@@ -10,7 +10,7 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/ff/(.*)",
+      "source": "/ff/:path*",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
