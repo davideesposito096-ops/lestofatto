@@ -656,7 +656,7 @@ async function runFfmpeg(file, outName, args) {
   const data = await ff.readFile(outName);
   try { await ff.deleteFile(inName); } catch {}
   try { await ff.deleteFile(outName); } catch {}
-  return new Blob([data.buffer ?? data], {});
+  return new Blob([data], {});
 }
 
 
