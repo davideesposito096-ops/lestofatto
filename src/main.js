@@ -7,8 +7,7 @@ async function getPdfLib() { if (!_pdfLib) _pdfLib = await import("pdf-lib"); re
 async function getPdfJs() {
   if (!_pdfjs) {
     _pdfjs = await import("pdfjs-dist");
-    const w = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
-    _pdfjs.GlobalWorkerOptions.workerSrc = w.default;
+    _pdfjs.GlobalWorkerOptions.workerSrc = location.origin + "/pdf.worker.min.mjs";
   }
   return _pdfjs;
 }
@@ -439,12 +438,12 @@ async function thumbFor(file) {
     try {
       const pdfjsLib = await getPdfJs();
       const buf = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const pdf = await pdfjsLib.getDocument({ data: buf, standardFontDataUrl: location.origin + "/standard_fonts/" }).promise;
       const page = await pdf.getPage(1);
       const vp = page.getViewport({ scale: 0.55 });
       const c = document.createElement("canvas");
       c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp, intent: "print" }).promise;
       return { url: c.toDataURL("image/jpeg", 0.7), pages: pdf.numPages };
     } catch { return { url: null, pages: null }; }
   }
@@ -593,7 +592,7 @@ async function buildPptx(slides, JSZip) { const o = await getOffice(); return o.
 
 async function extractPdfPages(file) {
   const pdfjsLib = await getPdfJs();
-  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), standardFontDataUrl: location.origin + "/standard_fonts/" }).promise;
   const pages = [];
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
@@ -732,7 +731,7 @@ const ACTIONS = {
   async pdfToText() {
     const pdfjsLib = await getPdfJs();
     const buf = await state.files[0].file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    const pdf = await pdfjsLib.getDocument({ data: buf, standardFontDataUrl: location.origin + "/standard_fonts/" }).promise;
     const parts = [];
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);
@@ -778,7 +777,7 @@ const ACTIONS = {
       const vp = page.getViewport({ scale: 1.5 });
       const c = document.createElement("canvas");
       c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp, intent: "print" }).promise;
       const png = await new Promise((r) => c.toBlob(r, "image/png"));
       slides.push({ title: `Pagina ${i}`, text: (pages[i - 1] || []).join(" "), img: await png.arrayBuffer(), w: c.width, h: c.height });
       setBar(Math.round((i / pdf.numPages) * 100));
@@ -1094,7 +1093,7 @@ ${c.body}
   async pdfToJpg() {
     const pdfjsLib = await getPdfJs();
     const f = state.files[0];
-    const pdf = await pdfjsLib.getDocument({ data: await f.file.arrayBuffer() }).promise;
+    const pdf = await pdfjsLib.getDocument({ data: await f.file.arrayBuffer(), standardFontDataUrl: location.origin + "/standard_fonts/" }).promise;
     const base = sanitize($("#outName").value) || "pagina";
     const fmt = $("#pdfImgFormat")?.value || "image/jpeg";
     const ext = fmt === "image/png" ? "png" : "jpg";
@@ -1105,7 +1104,7 @@ ${c.body}
       c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
-      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      await page.render({ canvasContext: ctx, viewport: vp, intent: "print" }).promise;
       const blob = await new Promise((r) => c.toBlob(r, fmt, fmt === "image/png" ? undefined : 0.92));
       const outName = pdf.numPages > 1 ? `${base}-${i}.${ext}` : `${base}.${ext}`;
       addResult(trackUrl(URL.createObjectURL(blob)), outName, `${fmtSize(blob.size)} · pagina ${i} di ${pdf.numPages}`);
@@ -1492,7 +1491,7 @@ function setupCalc(kind) {
       return `<div class="calc-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
     }).join("");
   }
-  box.querySelectorAll("input,select,textarea").forEach((el) => el.addEventListener("input", update));
+  box.querySelectorAll("input,select,textarea").forEach((el) => { el.addEventListener("input", update); el.addEventListener("change", update); });
   if (kind === "case" && currentVariant?.presetCalc) { const st = $("#calc-stile"); if (st) st.value = currentVariant.presetCalc; }
   update();
 }
@@ -1546,7 +1545,7 @@ const pillEl = $("#top .pill");
 if (pillEl) pillEl.innerHTML = `<span class="dot"></span> ${TOOLS.length} strumenti · Gratis · Nel browser`;
 
 /* ---------------- deep link: /tool-id or #tool-id ---------------- */
-const pathSeg = location.pathname.replace(/^\/|\/$/g, "");
+const pathSeg = location.pathname.replace(/^\/|\/$/g, "").replace(/\.html$/, "");
 const hashTool = location.hash.replace("#", "");
 const variantHit = VARIANTS.find((v) => v.slug === pathSeg) || VARIANTS.find((v) => v.slug === hashTool);
 if (variantHit) openTool(variantHit.parent, variantHit.slug);
