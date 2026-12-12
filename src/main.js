@@ -126,7 +126,7 @@ const VARIANTS = [
 function variantName(v) { return v.name || (v.from && v.to ? `${v.from} in ${v.to}` : v.slug); }
 function variantDesc(v) {
   if (v.desc) return v.desc;
-  if (v.from && v.to) return `Converti ${v.from} in ${v.to} gratis nel browser. Il formato di uscita è già impostato su ${v.to}: aggiungi il file e scarica il risultato. I file restano sul tuo computer.`;
+  if (v.from && v.to) return `Converti ${v.from} in ${v.to} gratis nel browser. Formato già impostato su ${v.to}: aggiungi il file e scarica il risultato. Nessun server, nessuna registrazione: i file restano sul tuo dispositivo.`;
   return `${variantName(v)} gratis nel browser. I file restano sul tuo computer, senza registrazione.`;
 }
 function variantTitle(v) { return v.title || `${variantName(v)} gratis online — LestoFatto`; }
@@ -404,8 +404,9 @@ async function renderSeo(tool) {
     const nm = variantName(v);
     const fromTo = v.from && v.to ? `${v.from} in ${v.to}` : nm;
     const paras = [
-      `Con questa pagina converti ${fromTo} gratis, direttamente nel browser. Il formato di uscita è già impostato: devi solo aggiungere il file ${v.from ? `(${v.exts ? v.exts.join(", ") : v.from})` : ""} e premere il pulsante di conversione. Non devi cercare il formato giusto in un elenco: lo fa la pagina per te.`,
-      `I file non vengono inviati a un server. Restano solo sul tuo computer o telefono e spariscono quando chiudi la scheda. Puoi usare lo strumento senza registrazione, senza limiti e senza costi. Se ti serve un'altra conversione, apri lo strumento completo «${esc(tool.name)}»: lì puoi scegliere tu il formato di uscita.`,
+      `Convertire ${fromTo} è semplice con questa pagina: il formato di uscita è già impostato, quindi non devi cercare nulla in un elenco. Aggiungi il file ${v.from ? `(${v.exts ? v.exts.join(", ") : v.from})` : ""}, controlla il nome del file finale e premi il pulsante. Il risultato è pronto in pochi secondi e puoi scaricarlo subito, senza registrazione e senza costi.`,
+      `Tutto avviene nel browser, sul tuo computer o telefono: i file non vengono mai inviati a un server e spariscono quando chiudi la scheda. È importante saperlo per documenti riservati come registrazioni, contratti o immagini personali. Se ti serve un'altra conversione, apri lo strumento completo «${esc(tool.name)}»: lì scegli tu il formato di uscita tra quelli disponibili.`,
+      `Puoi convertire un file alla volta o più file insieme, a seconda dello strumento. I nomi dei file finali seguono il nome originale, così ritrovi subito il risultato tra i download. Nessun limite di dimensione legato a un caricamento, perché non c'è nessun caricamento: la memoria del dispositivo è l'unico limite reale.`,
     ];
     const bullets = `<ul class="seo-bullets"><li>Aggiungi uno o più file adatti a questa conversione.</li><li>Controlla che il nome del file finale sia giusto (puoi cambiarlo).</li><li>Premi il pulsante e scarica il file convertito.</li><li>Nessun invio a server: tutto avviene sul tuo dispositivo.</li></ul>`;
     const faqs = `<details><summary>È gratis?</summary><p>Sì. Nessun costo, nessuna registrazione e nessun limite di utilizzo.</p></details><details><summary>I miei file restano privati?</summary><p>Sì. La conversione avviene nel browser, sul tuo dispositivo. Nessun file viene caricato su un server.</p></details><details><summary>Posso scegliere un formato diverso?</summary><p>Apri lo strumento completo «${esc(tool.name)}» dalla sezione qui sotto: lì scegli tu il formato di uscita.</p></details>`;
