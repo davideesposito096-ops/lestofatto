@@ -86,6 +86,51 @@ const TOOLS = [
 ];
 
 
+/* Dedicated conversion pages (SEO): same tool, preset format. Not shown as home tiles. */
+const VARIANTS = [
+  { slug: "wav-in-mp3", parent: "convert-audio", from: "WAV", to: "MP3", exts: [".wav"], select: "#auFormat", value: "mp3" },
+  { slug: "m4a-in-mp3", parent: "convert-audio", from: "M4A", to: "MP3", exts: [".m4a"], select: "#auFormat", value: "mp3" },
+  { slug: "ogg-in-mp3", parent: "convert-audio", from: "OGG", to: "MP3", exts: [".ogg"], select: "#auFormat", value: "mp3" },
+  { slug: "opus-in-mp3", parent: "convert-audio", from: "OPUS", to: "MP3", exts: [".opus"], select: "#auFormat", value: "mp3" },
+  { slug: "mp3-in-wav", parent: "convert-audio", from: "MP3", to: "WAV", exts: [".mp3"], select: "#auFormat", value: "wav" },
+  { slug: "mp3-in-ogg", parent: "convert-audio", from: "MP3", to: "OGG", exts: [".mp3"], select: "#auFormat", value: "ogg" },
+  { slug: "mp4-in-mp3", parent: "convert-video", from: "MP4", to: "MP3", exts: [".mp4"], select: "#viFormat", value: "mp3" },
+  { slug: "mp4-in-wav", parent: "convert-video", from: "MP4", to: "WAV", exts: [".mp4"], select: "#viFormat", value: "wav" },
+  { slug: "mov-in-mp3", parent: "convert-video", from: "MOV", to: "MP3", exts: [".mov"], select: "#viFormat", value: "mp3" },
+  { slug: "mp4-in-gif", parent: "convert-video", from: "MP4", to: "GIF", exts: [".mp4"], select: "#viFormat", value: "gif" },
+  { slug: "mov-in-mp4", parent: "convert-video", from: "MOV", to: "MP4", exts: [".mov"], select: "#viFormat", value: "mp4" },
+  { slug: "webp-in-png", parent: "convert-image", from: "WEBP", to: "PNG", exts: [".webp"], select: "#cvFormat", value: "image/png" },
+  { slug: "webp-in-jpg", parent: "convert-image", from: "WEBP", to: "JPG", exts: [".webp"], select: "#cvFormat", value: "image/jpeg" },
+  { slug: "avif-in-jpg", parent: "convert-image", from: "AVIF", to: "JPG", exts: [".avif"], select: "#cvFormat", value: "image/jpeg" },
+  { slug: "avif-in-png", parent: "convert-image", from: "AVIF", to: "PNG", exts: [".avif"], select: "#cvFormat", value: "image/png" },
+  { slug: "svg-in-png", parent: "convert-image", from: "SVG", to: "PNG", exts: [".svg"], select: "#cvFormat", value: "image/png" },
+  { slug: "png-in-jpg", parent: "convert-image", from: "PNG", to: "JPG", exts: [".png"], select: "#cvFormat", value: "image/jpeg" },
+  { slug: "jpg-in-png", parent: "convert-image", from: "JPG", to: "PNG", exts: [".jpg", ".jpeg"], select: "#cvFormat", value: "image/png" },
+  { slug: "png-in-webp", parent: "convert-image", from: "PNG", to: "WebP", exts: [".png"], select: "#cvFormat", value: "image/webp" },
+  { slug: "jpg-in-webp", parent: "convert-image", from: "JPG", to: "WebP", exts: [".jpg", ".jpeg"], select: "#cvFormat", value: "image/webp" },
+  { slug: "png-in-svg", parent: "convert-image", from: "PNG", to: "SVG", exts: [".png"], select: "#cvFormat", value: "image/svg+xml" },
+  { slug: "jpg-in-svg", parent: "convert-image", from: "JPG", to: "SVG", exts: [".jpg", ".jpeg"], select: "#cvFormat", value: "image/svg+xml" },
+  { slug: "pdf-in-png", parent: "pdf-to-jpg", from: "PDF", to: "PNG", exts: [".pdf"], select: "#pdfImgFormat", value: "image/png" },
+  { slug: "comprimi-jpg", parent: "compress-image", name: "Comprimi immagini in JPG", to: "JPG", select: "#imgFormat", value: "image/jpeg" },
+  { slug: "comprimi-png", parent: "compress-image", name: "Comprimi immagini in PNG", to: "PNG", select: "#imgFormat", value: "image/png" },
+  { slug: "comprimi-webp", parent: "compress-image", name: "Comprimi immagini in WebP", to: "WebP", select: "#imgFormat", value: "image/webp" },
+  { slug: "crea-zip", parent: "zip-tool", name: "Crea file ZIP", zipMode: "create", to: "ZIP" },
+  { slug: "estrai-zip", parent: "zip-tool", name: "Estrai file ZIP", zipMode: "extract", to: "file estratti" },
+  { slug: "testo-in-maiuscolo", parent: "font-case", name: "Testo in MAIUSCOLO", presetCalc: "upper" },
+  { slug: "testo-in-minuscolo", parent: "font-case", name: "Testo in minuscolo", presetCalc: "lower" },
+  { slug: "testo-titolo", parent: "font-case", name: "Testo Titolo (prima lettera maiuscola)", presetCalc: "title" },
+  { slug: "testo-camelcase", parent: "font-case", name: "Testo in camelCase", presetCalc: "camel" },
+  { slug: "testo-snake-case", parent: "font-case", name: "Testo in snake_case", presetCalc: "snake" },
+  { slug: "testo-kebab-case", parent: "font-case", name: "Testo in kebab-case", presetCalc: "kebab" },
+];
+function variantName(v) { return v.name || (v.from && v.to ? `${v.from} in ${v.to}` : v.slug); }
+function variantDesc(v) {
+  if (v.desc) return v.desc;
+  if (v.from && v.to) return `Converti ${v.from} in ${v.to} gratis nel browser. Il formato di uscita è già impostato su ${v.to}: aggiungi il file e scarica il risultato. I file restano sul tuo computer.`;
+  return `${variantName(v)} gratis nel browser. I file restano sul tuo computer, senza registrazione.`;
+}
+function variantTitle(v) { return v.title || `${variantName(v)} gratis online — LestoFatto`; }
+
 const BASE_META = {
   title: "LestoFatto — Strumenti gratis nel browser",
   desc: "Strumenti gratis nel browser: unisci PDF, dividi PDF, comprimi PDF, converti immagini, audio, video e documenti, crea ZIP, codice QR, password e calcolatori. I file restano sul tuo computer.",
@@ -158,6 +203,7 @@ const FAQS = [
 /* ---------------- state ---------------- */
 const state = { tool: null, files: [], urls: [] };
 let currentTool = null;
+let currentVariant = null;
 
 /* ---------------- dom ---------------- */
 const $ = (s) => document.querySelector(s);
@@ -215,9 +261,8 @@ const tileHtml = (t, i) => `
     </a>`;
 function renderCatBar() {
   const bar = $("#catBar"); if (!bar) return;
-  const counts = CATS.map((c) => TOOLS.filter((t) => t.cat === c.id).length);
-  bar.innerHTML = `<button type="button" data-cat="all" class="${activeCat === "all" ? "on" : ""}">Tutti <small>${TOOLS.length}</small></button>` +
-    CATS.map((c, i) => `<button type="button" data-cat="${c.id}" class="${activeCat === c.id ? "on" : ""}">${esc(c.label)} <small>${counts[i]}</small></button>`).join("");
+  bar.innerHTML = `<button type="button" data-cat="all" class="${activeCat === "all" ? "on" : ""}">Tutti</button>` +
+    CATS.map((c) => `<button type="button" data-cat="${c.id}" class="${activeCat === c.id ? "on" : ""}">${esc(c.label)}</button>`).join("");
   bar.querySelectorAll("[data-cat]").forEach((b) => b.addEventListener("click", () => { activeCat = b.dataset.cat; renderCatBar(); renderTiles($("#search")?.value || ""); }));
 }
 function renderTiles(filter = "") {
@@ -230,7 +275,7 @@ function renderTiles(filter = "") {
   tilesEl.innerHTML = CATS.map((c) => {
     const ts = TOOLS.filter((t) => t.cat === c.id);
     if (!ts.length) return "";
-    return `<section class="cat-sec reveal in"><div class="cat-head"><h2>${esc(c.label)}</h2><span>${ts.length} ${ts.length === 1 ? "strumento" : "strumenti"}</span></div><div class="tiles">${ts.map((t) => tileHtml(t, idx++)).join("")}</div></section>`;
+    return `<section class="cat-sec reveal in"><div class="cat-head"><h2>${esc(c.label)}</h2></div><div class="tiles">${ts.map((t) => tileHtml(t, idx++)).join("")}</div></section>`;
   }).join("");
 }
 renderCatBar();
@@ -238,12 +283,13 @@ renderTiles();
 $("#search").addEventListener("input", (e) => renderTiles(e.target.value));
 
 /* ---------------- open / close tools ---------------- */
-function openTool(id) {
+function openTool(id, variantSlug = null) {
+  currentVariant = variantSlug ? (VARIANTS.find((v) => v.slug === variantSlug) || null) : null;
   currentTool = TOOLS.find((t) => t.id === id);
   state.files = []; clearResults(); input.value = "";
   $("#status").textContent = ""; setBar(0);
-  $("#toolTitle").textContent = currentTool.name;
-  $("#toolDesc").textContent = currentTool.desc;
+  $("#toolTitle").textContent = currentVariant ? variantName(currentVariant) : currentTool.name;
+  $("#toolDesc").textContent = currentVariant ? variantDesc(currentVariant) : currentTool.desc;
 
   fileTool.hidden = currentTool.kind !== "files";
   convTool.hidden = currentTool.kind !== "conv";
@@ -261,8 +307,11 @@ function openTool(id) {
   if (currentTool.kind === "html") setupHtml();
   if (currentTool.kind === "textword") setupTextWord();
   renderSeo(currentTool);
-      const meta = TOOL_META[currentTool.id];
+  if (currentVariant) setMeta(variantTitle(currentVariant), variantDesc(currentVariant), "/" + currentVariant.slug);
+  else {
+    const meta = TOOL_META[currentTool.id];
     if (meta) setMeta(meta.title, meta.desc, "/" + currentTool.id);
+  }
 
   toolSec.hidden = false; tilesWrap.hidden = true;
   const heroSec = document.querySelector("#heroSec"); if (heroSec) heroSec.hidden = true;
@@ -286,6 +335,19 @@ function setupFileTool(tool) {
   input.accept = tool.accept; input.multiple = !!tool.multiple;
   renderList();
   buildOptions(tool);
+  applyVariantPreset();
+}
+function applyVariantPreset() {
+  if (!currentVariant) return;
+  if (currentVariant.select) {
+    const el = $(currentVariant.select);
+    if (el) { el.value = currentVariant.value; el.disabled = true; }
+  }
+  if (currentVariant.zipMode) {
+    const r = document.querySelector(`input[name=zipMode][value="${currentVariant.zipMode}"]`);
+    if (r) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+    document.querySelectorAll("input[name=zipMode]").forEach((x) => { x.disabled = true; });
+  }
 }
 
 function buildOptions(tool) {
@@ -322,6 +384,9 @@ function buildOptions(tool) {
     box.innerHTML = `<div class="opts"><label><input type="radio" name="zipMode" value="create" checked /> Crea ZIP dai file aggiunti</label><label><input type="radio" name="zipMode" value="extract" /> Estrai un archivio ZIP</label></div>
     <p class="hint">In modalità estrazione aggiungi un solo file .zip: otterrai tutti i file contenuti, scaricabili uno a uno. Le cartelle non vengono create, i file sono in piano.</p>`;
   }
+  if (tool.action === "pdfToJpg") {
+    box.innerHTML = `<label class="field"><span>Formato di ogni pagina</span><select id="pdfImgFormat"><option value="image/jpeg">JPG — file più leggero</option><option value="image/png">PNG — senza perdita</option></select></label>`;
+  }
   if (tool.action === "convertImg") {
     box.innerHTML = `<div class="opts-row">
       <label class="field"><span>Formato: JPG, PNG o WebP</span><select id="cvFormat"><option value="image/png">PNG — senza perdita</option><option value="image/jpeg">JPG — più leggero</option><option value="image/webp">WebP — moderno</option><option value="image/svg+xml">SVG — contiene l’immagine (non vettoriale)</option></select></label>
@@ -333,13 +398,33 @@ function buildOptions(tool) {
 
 async function renderSeo(tool) {
   const sec = $("#seoContent");
+  if (currentVariant) {
+    const v = currentVariant;
+    sec.hidden = false;
+    const nm = variantName(v);
+    const fromTo = v.from && v.to ? `${v.from} in ${v.to}` : nm;
+    const paras = [
+      `Con questa pagina converti ${fromTo} gratis, direttamente nel browser. Il formato di uscita è già impostato: devi solo aggiungere il file ${v.from ? `(${v.exts ? v.exts.join(", ") : v.from})` : ""} e premere il pulsante di conversione. Non devi cercare il formato giusto in un elenco: lo fa la pagina per te.`,
+      `I file non vengono inviati a un server. Restano solo sul tuo computer o telefono e spariscono quando chiudi la scheda. Puoi usare lo strumento senza registrazione, senza limiti e senza costi. Se ti serve un'altra conversione, apri lo strumento completo «${esc(tool.name)}»: lì puoi scegliere tu il formato di uscita.`,
+    ];
+    const bullets = `<ul class="seo-bullets"><li>Aggiungi uno o più file adatti a questa conversione.</li><li>Controlla che il nome del file finale sia giusto (puoi cambiarlo).</li><li>Premi il pulsante e scarica il file convertito.</li><li>Nessun invio a server: tutto avviene sul tuo dispositivo.</li></ul>`;
+    const faqs = `<details><summary>È gratis?</summary><p>Sì. Nessun costo, nessuna registrazione e nessun limite di utilizzo.</p></details><details><summary>I miei file restano privati?</summary><p>Sì. La conversione avviene nel browser, sul tuo dispositivo. Nessun file viene caricato su un server.</p></details><details><summary>Posso scegliere un formato diverso?</summary><p>Apri lo strumento completo «${esc(tool.name)}» dalla sezione qui sotto: lì scegli tu il formato di uscita.</p></details>`;
+    $("#seoBody").innerHTML = `<h2>${esc(nm)} — come funziona</h2>${paras.map((x) => `<p>${esc(x)}</p>`).join("")}${bullets}<h3>Domande frequenti</h3>${faqs}`;
+    const sibs = VARIANTS.filter((x) => x.parent === tool.id && x.slug !== v.slug).slice(0, 4);
+    const relTiles = [`<a class="tile" href="/${tool.id}"><span class="tile-ico">${ICONS[tool.icon]}</span><span class="tile-name">${esc(tool.name)}</span><span class="tile-go">Apri →</span></a>`,
+      ...sibs.map((x) => `<a class="tile" href="/${x.slug}"><span class="tile-ico">${ICONS[tool.icon]}</span><span class="tile-name">${esc(variantName(x))}</span><span class="tile-go">Apri →</span></a>`)].join("");
+    $("#relatedTools").innerHTML = `<h3>Strumenti correlati</h3><div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">${relTiles}</div>`;
+    return;
+  }
   const entry = CONTENT[tool.id];
   if (!entry) { sec.hidden = true; return; }
   sec.hidden = false;
   const paras = entry.how.map((p) => `<p>${esc(p)}</p>`).join("");
   const bullets = `<ul class="seo-bullets">${entry.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`;
   const faqs = entry.faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
-  $("#seoBody").innerHTML = `<h2>${esc(tool.name)} — come funziona</h2>${paras}${bullets}<h3>Domande frequenti</h3>${faqs}`;
+  const vlist = VARIANTS.filter((x) => x.parent === tool.id);
+  const vLinks = vlist.length ? `<h3>Conversioni singole</h3><ul class="seo-bullets">${vlist.map((x) => `<li><a href="/${x.slug}">${esc(variantName(x))}</a></li>`).join("")}</ul>` : "";
+  $("#seoBody").innerHTML = `<h2>${esc(tool.name)} — come funziona</h2>${paras}${bullets}${vLinks}<h3>Domande frequenti</h3>${faqs}`;
   const sameKind = TOOLS.filter((t) => t.id !== tool.id && t.kind === tool.kind);
   const sameCat = TOOLS.filter((t) => t.id !== tool.id && t.cat === tool.cat && t.kind !== tool.kind);
   const others = TOOLS.filter((t) => t.id !== tool.id && t.kind !== tool.kind && t.cat !== tool.cat);
@@ -421,7 +506,13 @@ function bindReorder() {
 
 async function addFiles(fileList) {
   const tool = currentTool;
-  const all = [...fileList];
+  let all = [...fileList];
+  if (currentVariant?.exts) {
+    const filtered = all.filter((f) => currentVariant.exts.some((e) => f.name.toLowerCase().endsWith(e)));
+    if (!filtered.length) { toast(`Servono file ${currentVariant.from ? currentVariant.from : ""}: aggiungi un file con estensione ${currentVariant.exts.join(" o ")}`); return; }
+    if (filtered.length < all.length) toast(`${all.length - filtered.length} file ignorati: servono file ${currentVariant.from || ""}`);
+    all = filtered;
+  }
   const isImgTool = tool.action === "compressImg" || tool.action === "convertImg";
   let ok;
   if (tool.acceptKind === "audio") ok = all.filter((f) => f.type.startsWith("audio/") || /\.(m4a|wav|mp3|ogg|opus|flac|aac)$/i.test(f.name));
@@ -1004,6 +1095,8 @@ ${c.body}
     const f = state.files[0];
     const pdf = await pdfjsLib.getDocument({ data: await f.file.arrayBuffer() }).promise;
     const base = sanitize($("#outName").value) || "pagina";
+    const fmt = $("#pdfImgFormat")?.value || "image/jpeg";
+    const ext = fmt === "image/png" ? "png" : "jpg";
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);
       const vp = page.getViewport({ scale: 2 });
@@ -1012,13 +1105,13 @@ ${c.body}
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
       await page.render({ canvasContext: ctx, viewport: vp }).promise;
-      const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.92));
-      const outName = pdf.numPages > 1 ? `${base}-${i}.jpg` : `${base}.jpg`;
+      const blob = await new Promise((r) => c.toBlob(r, fmt, fmt === "image/png" ? undefined : 0.92));
+      const outName = pdf.numPages > 1 ? `${base}-${i}.${ext}` : `${base}.${ext}`;
       addResult(trackUrl(URL.createObjectURL(blob)), outName, `${fmtSize(blob.size)} · pagina ${i} di ${pdf.numPages}`);
       setBar(Math.round((i / pdf.numPages) * 100));
     }
-    doneMsg(`Pronto! ${pdf.numPages} ${pdf.numPages === 1 ? "pagina convertita in JPG" : "pagine convertite in JPG"}.`);
-    toast("PDF convertito in JPG");
+    doneMsg(`Pronto! ${pdf.numPages} ${pdf.numPages === 1 ? "pagina convertita in " + ext.toUpperCase() : "pagine convertite in " + ext.toUpperCase()}.`);
+    toast(`PDF convertito in ${ext.toUpperCase()}`);
   },
 };
 
@@ -1399,6 +1492,7 @@ function setupCalc(kind) {
     }).join("");
   }
   box.querySelectorAll("input,select,textarea").forEach((el) => el.addEventListener("input", update));
+  if (kind === "case" && currentVariant?.presetCalc) { const st = $("#calc-stile"); if (st) st.value = currentVariant.presetCalc; }
   update();
 }
 
@@ -1453,5 +1547,7 @@ if (pillEl) pillEl.innerHTML = `<span class="dot"></span> ${TOOLS.length} strume
 /* ---------------- deep link: /tool-id or #tool-id ---------------- */
 const pathSeg = location.pathname.replace(/^\/|\/$/g, "");
 const hashTool = location.hash.replace("#", "");
-if (TOOLS.some((t) => t.id === pathSeg)) openTool(pathSeg);
+const variantHit = VARIANTS.find((v) => v.slug === pathSeg) || VARIANTS.find((v) => v.slug === hashTool);
+if (variantHit) openTool(variantHit.parent, variantHit.slug);
+else if (TOOLS.some((t) => t.id === pathSeg)) openTool(pathSeg);
 else if (TOOLS.some((t) => t.id === hashTool)) openTool(hashTool);
