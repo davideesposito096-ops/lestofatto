@@ -1,8 +1,8 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/:tool(merge-pdf|split-pdf|compress-pdf|compress-image|convert-image-pdf|pdf-to-word|pdf-to-ppt|pdf-to-excel|convert-image|markdown-html|html-pdf|text-word|pdf-to-text|qr|password|bmi|salary|mortgage|vat|word-counter|percentage|convert-audio|convert-video|zip-tool|epub-to-pdf|pdf-to-epub|pdf-to-jpg|font-case)", "destination": "/index.html" },
-    { "source": "/:tool(merge-pdf|split-pdf|compress-pdf|compress-image|convert-image-pdf|pdf-to-word|pdf-to-ppt|pdf-to-excel|convert-image|markdown-html|html-pdf|text-word|pdf-to-text|qr|password|bmi|salary|mortgage|vat|word-counter|percentage|convert-audio|convert-video|zip-tool|epub-to-pdf|pdf-to-epub|pdf-to-jpg|font-case)/", "destination": "/index.html" }
+    { "source": "/(.*)", "destination": "/" }
   ],
   "headers": [
     {
