@@ -397,6 +397,13 @@ function buildOptions(tool) {
   if (tool.action === "zipTool") {
     box.innerHTML = `<div class="opts"><label><input type="radio" name="zipMode" value="create" checked /> Crea ZIP dai file aggiunti</label><label><input type="radio" name="zipMode" value="extract" /> Estrai un archivio ZIP</label></div>
     <p class="hint">In modalità estrazione aggiungi un solo file .zip: otterrai tutti i file contenuti, scaricabili uno a uno. Le cartelle non vengono create, i file sono in piano.</p>`;
+    // Il pulsante deve dire cosa succede davvero, anche sulle pagine /crea-zip e /estrai-zip.
+    const updateZipLabel = () => {
+      const mode = box.querySelector("input[name=zipMode]:checked")?.value || "create";
+      $("#runLabel").textContent = mode === "extract" ? "Estrai i file" : tool.run;
+    };
+    box.querySelectorAll("input[name=zipMode]").forEach((r) => r.addEventListener("change", updateZipLabel));
+    updateZipLabel();
   }
   if (tool.action === "pdfToJpg") {
     box.innerHTML = `<label class="field"><span>Formato di ogni pagina</span><select id="pdfImgFormat"><option value="image/jpeg">JPG — file più leggero</option><option value="image/png">PNG — senza perdita</option></select></label>`;
@@ -580,7 +587,9 @@ $("#run").addEventListener("click", async () => {
     setBar(0);
   } finally {
     btn.disabled = false; btn.classList.remove("loading");
-    $("#runLabel").textContent = currentTool.run;
+    $("#runLabel").textContent = currentTool.action === "zipTool" && document.querySelector("input[name=zipMode]:checked")?.value === "extract"
+      ? "Estrai i file"
+      : currentTool.run;
   }
 });
 
@@ -748,7 +757,7 @@ const ACTIONS = {
     const name = (sanitize($("#outName").value) || "PDF-unito") + ".pdf";
     const url = trackUrl(URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })));
     addResult(url, name, `${fmtSize(bytes.byteLength)} · ${out.getPageCount()} pagine`);
-    doneMsg(`Pronto! ${state.files.length} file uniti in «${name}».`);
+    doneMsg(`Pronto! ${state.files.length} ${state.files.length === 1 ? "file unito" : "file uniti"} in «${name}».`);
     toast("PDF creato");
   },
 
@@ -831,7 +840,13 @@ const ACTIONS = {
   async pdfToText() {
     const pdfjsLib = await getPdfJs();
     const buf = await state.files[0].file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({ data: buf, standardFontDataUrl: location.origin + "/standard_fonts/" }).promise;
+    let pdf;
+    try {
+      pdf = await pdfjsLib.getDocument({ data: buf, standardFontDataUrl: location.origin + "/standard_fonts/" }).promise;
+    } catch (e) {
+      console.error(e);
+      throw new Error("Non riesco a leggere questo PDF: il file è danneggiato o protetto. Prova ad aprirlo con un lettore PDF e a salvarlo di nuovo.");
+    }
     const parts = [];
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);
@@ -1098,7 +1113,9 @@ const ACTIONS = {
       if (blocks.length && blocks[0].head && blocks[0].text === title) blocks.shift();
       if (blocks.length || title) chapters.push({ title, blocks });
     }
-    if (!chapters.length) throw new Error("Nessun testo trovato nell'EPUB: potrebbe essere protetto (DRM) o senza capitoli leggibili.");
+    if (!chapters.length || !chapters.some((ch) => ch.blocks.length)) {
+      throw new Error("Nessun testo trovato nell'EPUB: potrebbe essere protetto (DRM) o contenere solo immagini.");
+    }
     const docPdf = await PDFDocument.create();
     let font, bold;
     try {
@@ -1150,13 +1167,14 @@ const ACTIONS = {
     const bytes = await docPdf.save();
     const name = (sanitize($("#outName").value) || "ebook-pdf") + ".pdf";
     addResult(trackUrl(URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }))), name, `${fmtSize(bytes.byteLength)} · ${docPdf.getPageCount()} pagine · ${chapters.length} capitoli`);
-    doneMsg(`Pronto! L'ebook è diventato un PDF di ${docPdf.getPageCount()} pagine.`);
+    doneMsg(`Pronto! L'ebook è diventato un PDF di ${docPdf.getPageCount()} ${docPdf.getPageCount() === 1 ? "pagina" : "pagine"}.`);
     toast("PDF creato dall'EPUB");
   },
 
   async pdfToEpub() {
     const JSZip = await getZip();
     const { pages, numPages } = await extractPdfPages(state.files[0].file);
+    if (!pages.some((lines) => lines.length)) throw new Error("Nessun testo trovato. Se il PDF è una scansione, il testo non c'è: serve prima l'OCR.");
     const escXml = (s) => cleanXml(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const base = sanitize($("#outName").value) || "ebook";
     const chapters = pages.map((lines, i) => {
@@ -1213,7 +1231,13 @@ ${c.body}
   async pdfToJpg() {
     const pdfjsLib = await getPdfJs();
     const f = state.files[0];
-    const pdf = await pdfjsLib.getDocument({ data: await f.file.arrayBuffer(), standardFontDataUrl: location.origin + "/standard_fonts/" }).promise;
+    let pdf;
+    try {
+      pdf = await pdfjsLib.getDocument({ data: await f.file.arrayBuffer(), standardFontDataUrl: location.origin + "/standard_fonts/" }).promise;
+    } catch (e) {
+      console.error(e);
+      throw new Error("Non riesco a leggere questo PDF: il file è danneggiato o protetto. Prova ad aprirlo con un lettore PDF e a salvarlo di nuovo.");
+    }
     const base = sanitize($("#outName").value) || "pagina";
     const fmt = $("#pdfImgFormat")?.value || "image/jpeg";
     const ext = fmt === "image/png" ? "png" : "jpg";
@@ -1309,7 +1333,7 @@ $("#convRun").addEventListener("click", async () => {
     const a = document.createElement("a"); a.className = "result"; a.href = url; a.download = name;
     a.innerHTML = `<span class="res-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l4 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v4h4"/></svg></span><span class="res-txt"><b>${esc(name)}</b><small>${fmtSize(bytes.byteLength)} · ${out.getPageCount()} pagine</small></span><span class="res-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg> Scarica</span>`;
     $("#convResults").appendChild(a);
-    $("#convStatus").textContent = `Pronto! ${convFiles.length} immagini unite in «${name}».`; $("#convStatus").className = "status ok";
+    $("#convStatus").textContent = `Pronto! ${convFiles.length} ${convFiles.length === 1 ? "immagine unita" : "immagini unite"} in «${name}».`; $("#convStatus").className = "status ok";
     $("#convBarFill").style.width = "100%";
     toast("PDF creato");
   } catch (err) { console.error(err); $("#convStatus").textContent = err.message || "Qualcosa è andato storto."; $("#convStatus").className = "status err"; }
@@ -1320,15 +1344,31 @@ $("#convRun").addEventListener("click", async () => {
 function setupQr() {
   const text = $("#qrText"), out = $("#qrOut"), hint = $("#qrHint"), btn = $("#qrDownload");
   let lastUrl = null;
+  // Ogni disegno riceve un numero: se nel frattempo cambia il testo, i disegni
+  // asincroni piu vecchi non devono sovrascrivere quello corrente.
+  let drawSeq = 0;
   async function draw() {
+    const seq = ++drawSeq;
     if (lastUrl) { URL.revokeObjectURL(lastUrl); lastUrl = null; }
     const value = text.value.trim();
     btn.disabled = true;
     if (!value) { out.innerHTML = ""; hint.textContent = "Scrivi qualcosa per vedere il codice."; return; }
     try {
       const qrcode = await getQrcode();
+      if (seq !== drawSeq) return;
       const size = +$("#qrSize").value;
       const color = $("#qrColor").value;
+      // Il QR deve essere scuro su sfondo bianco: un colore troppo chiaro lo rende
+      // invisibile e non scansionabile.
+      const cr = parseInt(color.slice(1, 3), 16) / 255;
+      const cg = parseInt(color.slice(3, 5), 16) / 255;
+      const cb = parseInt(color.slice(5, 7), 16) / 255;
+      const lum = 0.2126 * cr + 0.7152 * cg + 0.0722 * cb;
+      if (!(lum <= 0.6)) {
+        out.innerHTML = "";
+        hint.textContent = "Colore troppo chiaro: il codice QR non sarebbe leggibile. Scegli un colore scuro.";
+        return;
+      }
       const qr = qrcode(0, "M");
       qr.addData(value); qr.make();
       const count = qr.getModuleCount();
@@ -1346,6 +1386,7 @@ function setupQr() {
       out.innerHTML = ""; out.appendChild(c);
       hint.textContent = `${count}×${count} moduli · ${dim}px · margine bianco`;
       c.toBlob((b) => {
+        if (seq !== drawSeq) return;
         lastUrl = URL.createObjectURL(b);
         btn.disabled = false;
         btn.onclick = () => {
@@ -1354,7 +1395,10 @@ function setupQr() {
           toast("QR scaricato");
         };
       }, "image/png");
-    } catch { out.innerHTML = ""; hint.textContent = "Testo troppo lungo per un codice QR."; }
+    } catch {
+      if (seq !== drawSeq) return;
+      out.innerHTML = ""; hint.textContent = "Testo troppo lungo per un codice QR.";
+    }
   }
   [text, $("#qrSize"), $("#qrColor")].forEach((el) => { el.oninput = draw; });
   draw();
@@ -1373,16 +1417,19 @@ function setupPassword() {
     const n = +len.value;
     const arr = new Uint32Array(n);
     crypto.getRandomValues(arr);
-    let pwd = [...arr].map((v) => pool[v % pool.length]).join("");
-    pwd = pwd.split("");
-    // ensure at least one char from each selected set
+    const chars = [...arr].map((v) => pool[v % pool.length]);
+    // Un carattere da ogni tipo scelto, poi mescolamento: cosi la garanzia non
+    // viene cancellata sovrascrivendo una posizione gia assegnata.
     pools.forEach((p, i) => {
-      if (!pwd.some((ch) => p.includes(ch))) {
-        const r = new Uint32Array(1); crypto.getRandomValues(r);
-        pwd[(i * 3) % n] = p[r[0] % p.length];
-      }
+      const r = new Uint32Array(1); crypto.getRandomValues(r);
+      chars[i] = p[r[0] % p.length];
     });
-    pwd = pwd.join("");
+    for (let i = n - 1; i > 0; i--) {
+      const r = new Uint32Array(1); crypto.getRandomValues(r);
+      const j = r[0] % (i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    const pwd = chars.join("");
     out.textContent = pwd;
     lenVal.textContent = n;
     const bits = Math.round(n * Math.log2(pool.length));
@@ -1411,16 +1458,18 @@ const CALCS = {
       { id: "altezza", label: "Altezza (cm)", value: "175" },
     ],
     calc(v) {
-      const peso = num(v.peso), h = num(v.altezza) / 100;
+      const peso = num(v.peso), cm = num(v.altezza), h = cm / 100;
       if (!okNum(peso) || !okNum(h) || peso <= 0 || h <= 0) return [["Inserisci peso e altezza validi: due numeri maggiori di zero.", ""]];
-      if (h > 3) return [["L'altezza va scritta in centimetri (es. 175).", ""]];
+      // Se qualcuno scrive 1,75 al posto di 175 il risultato sarebbe assurdo:
+      // accetto solo altezze realistiche espresse in centimetri.
+      if (cm < 50 || cm > 300) return [["L'altezza va scritta in centimetri (es. 175), tra 50 e 300 cm.", ""]];
       const imc = peso / (h * h);
       const cat = imc < 18.5 ? "Sottopeso" : imc < 25 ? "Normopeso ✓" : imc < 30 ? "Sovrappeso" : "Obesità";
       const ideal = [18.5 * h * h, 24.9 * h * h];
       return [
         ["Indice di massa corporea (IMC)", imc.toFixed(1).replace(".", ",")],
         ["Categoria", cat],
-        ["Peso ideale indicativo", `${ideal[0].toFixed(1)} – ${ideal[1].toFixed(1)} kg`],
+        ["Peso ideale indicativo", `${ideal[0].toFixed(1).replace(".", ",")} – ${ideal[1].toFixed(1).replace(".", ",")} kg`],
       ];
     },
   },
@@ -1533,7 +1582,9 @@ const CALCS = {
       const parole = (t.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) || []).length;
       const caratteri = t.length;
       const senzaSpazi = t.replace(/\s/g, "").length;
-      const frasi = (t.match(/[^.!?]+[.!?]+/g) || []).length;
+      let frasi = (t.match(/[^.!?]+[.!?]+/g) || []).length;
+      // Anche una frase finale senza punto e una frase: l'utente la vede.
+      if (t.trim() && !/[.!?…]["'”’)\]]*\s*$/.test(t.trim())) frasi++;
       const paragrafi = t.trim() ? t.trim().split(/\n\s*\n/).length : 0;
       const minuti = parole / 200;
       return [
