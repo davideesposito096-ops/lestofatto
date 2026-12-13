@@ -1092,7 +1092,9 @@ const ACTIONS = {
         const tag = el.tagName.toLowerCase();
         blocks.push({ text, head: tag.startsWith("h"), h1: tag === "h1" });
       });
-      if (blocks.length) chapters.push({ title, blocks });
+      // Il titolo del capitolo e' gia' disegnato a parte: non ripeterlo nel testo.
+      if (blocks.length && blocks[0].head && blocks[0].text === title) blocks.shift();
+      if (blocks.length || title) chapters.push({ title, blocks });
     }
     if (!chapters.length) throw new Error("Nessun testo trovato nell'EPUB: potrebbe essere protetto (DRM) o senza capitoli leggibili.");
     const docPdf = await PDFDocument.create();
@@ -1328,17 +1330,19 @@ function setupQr() {
       const qr = qrcode(0, "M");
       qr.addData(value); qr.make();
       const count = qr.getModuleCount();
-      const cell = Math.max(2, Math.floor(size / count));
-      const dim = cell * count;
+      // Margine bianco di 4 moduli: senza, molti lettori non riconoscono il codice.
+      const pad = 4;
+      const cell = Math.max(2, Math.floor(size / (count + pad * 2)));
+      const dim = cell * (count + pad * 2);
       const c = document.createElement("canvas");
       c.width = dim; c.height = dim;
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, dim, dim);
       ctx.fillStyle = color;
       for (let r = 0; r < count; r++) for (let col = 0; col < count; col++)
-        if (qr.isDark(r, col)) ctx.fillRect(col * cell, r * cell, cell, cell);
+        if (qr.isDark(r, col)) ctx.fillRect((col + pad) * cell, (r + pad) * cell, cell, cell);
       out.innerHTML = ""; out.appendChild(c);
-      hint.textContent = `${count}×${count} moduli · ${size}px`;
+      hint.textContent = `${count}×${count} moduli · ${dim}px · margine bianco`;
       c.toBlob((b) => {
         lastUrl = URL.createObjectURL(b);
         btn.disabled = false;
