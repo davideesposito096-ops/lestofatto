@@ -668,8 +668,10 @@ async function extractPdfPages(file) {
   }
   return { pages, numPages: pdf.numPages, pdf };
 }
+/* I PDF con formule contengono caratteri di controllo che l'XML rifiuta: vanno tolti. */
+const cleanXml = (s) => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "");
 function docxBlob(items) {
-  const xmlEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const xmlEsc = (s) => cleanXml(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const para = (it) => {
     const pPr = it.style === "title" ? '<w:pStyle w:val="Title"/>' : it.style === "h2" ? '<w:pStyle w:val="Heading2"/>' : it.list ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : "";
     return `<w:p>${pPr ? `<w:pPr>${pPr}</w:pPr>` : ""}<w:r><w:t xml:space="preserve">${xmlEsc(it.text)}</w:t></w:r></w:p>`;
@@ -843,7 +845,7 @@ const ACTIONS = {
       parts.push("");
       setBar(Math.round((i / pdf.numPages) * 100));
     }
-    const text = parts.join("\n").trim();
+    const text = cleanXml(parts.join("\n")).trim();
     if (!text) throw new Error("Nessun testo trovato. Se il PDF è una scansione, il testo non c'è: serve prima l'OCR.");
     const name = (sanitize($("#outName").value) || "testo-estratto") + ".txt";
     const url = trackUrl(URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" })));
@@ -1155,7 +1157,7 @@ const ACTIONS = {
   async pdfToEpub() {
     const JSZip = await getZip();
     const { pages, numPages } = await extractPdfPages(state.files[0].file);
-    const escXml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const escXml = (s) => cleanXml(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const base = sanitize($("#outName").value) || "ebook";
     const chapters = pages.map((lines, i) => {
       const body = lines.map((l) => `<p>${escXml(l)}</p>`).join("\n");
