@@ -680,6 +680,7 @@ export const CONTENT = {
     "bullets": [
       "Testo dell'EPUB impaginato in un PDF leggibile.",
       "Capitoli raccolti nell’ordine del libro.",
+      "Testo in più lingue (latino, greco, cirillico) con font Unicode.",
       "PDF interamente nel browser, senza server.",
       "Gratis e senza registrazione."
     ],

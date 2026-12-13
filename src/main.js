@@ -220,6 +220,17 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const num = (v) => parseFloat(String(v).replace(/\s/g, "").replace(",", "."));
 const eur = (v) => v.toLocaleString("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
 const sanitize = (s) => (s || "").replace(/[\\/:*?"<>|]/g, "").trim();
+const okNum = (x) => typeof x === "number" && isFinite(x);
+/* Nome unico: se esiste gia aggiunge -2, -3... senza mai sovrascrivere un file. */
+function uniqueName(name, used) {
+  if (!used.has(name)) return name;
+  const dot = name.lastIndexOf(".");
+  const stem = dot > 0 ? name.slice(0, dot) : name;
+  const ext = dot > 0 ? name.slice(dot) : "";
+  let k = 2;
+  while (used.has(`${stem}-${k}${ext}`)) k++;
+  return `${stem}-${k}${ext}`;
+}
 
 function toast(msg) {
   const t = document.createElement("div");
@@ -233,6 +244,10 @@ function trackUrl(u) { state.urls.push(u); return u; }
 function clearResults() {
   state.urls.forEach((u) => URL.revokeObjectURL(u)); state.urls = [];
   $("#results").innerHTML = "";
+}
+/* Le anteprime sono Blob URL: vanno liberate quando il file esce dall'elenco. */
+function releaseThumbs(items = state.files) {
+  items.forEach((f) => { if (f.thumb && f.thumb.startsWith("blob:")) URL.revokeObjectURL(f.thumb); f.thumb = null; });
 }
 function addResult(url, name, sub) {
   const a = document.createElement("a");
@@ -285,7 +300,7 @@ $("#search").addEventListener("input", (e) => renderTiles(e.target.value));
 function openTool(id, variantSlug = null) {
   currentVariant = variantSlug ? (VARIANTS.find((v) => v.slug === variantSlug) || null) : null;
   currentTool = TOOLS.find((t) => t.id === id);
-  state.files = []; clearResults(); input.value = "";
+  releaseThumbs(); state.files = []; clearResults(); input.value = "";
   $("#status").textContent = ""; setBar(0);
   $("#toolTitle").textContent = currentVariant ? variantName(currentVariant) : currentTool.name;
   $("#toolDesc").textContent = currentVariant ? variantDesc(currentVariant) : currentTool.desc;
@@ -478,6 +493,8 @@ function renderList() {
   drop.hidden = state.files.length > 0;
 
   list.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => {
+    const gone = state.files.filter((x) => x.id === b.dataset.remove);
+    releaseThumbs(gone);
     state.files = state.files.filter((x) => x.id !== b.dataset.remove);
     clearResults(); setStatus(""); renderList(); toast("File rimosso");
   }));
@@ -546,7 +563,7 @@ input.addEventListener("change", () => { addFiles(input.files); input.value = ""
 drop.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
 window.addEventListener("dragover", (e) => e.preventDefault());
 window.addEventListener("drop", (e) => e.preventDefault());
-$("#clear").addEventListener("click", () => { state.files = []; clearResults(); setStatus(""); renderList(); toast("Elenco svuotato"); });
+$("#clear").addEventListener("click", () => { releaseThumbs(); state.files = []; clearResults(); setStatus(""); renderList(); toast("Elenco svuotato"); });
 
 /* ---------------- run actions ---------------- */
 $("#run").addEventListener("click", async () => {
@@ -583,6 +600,31 @@ async function loadBitmap(file) {
   } finally { setTimeout(() => URL.revokeObjectURL(url), 4000); }
 }
 
+/* Rende ogni pagina del PDF come immagine JPG: serve a ridurre davvero il peso. */
+async function rasterizePdf(file, dpi, quality) {
+  const pdfjsLib = await getPdfJs();
+  const { PDFDocument } = await getPdfLib();
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), standardFontDataUrl: location.origin + "/standard_fonts/" }).promise;
+  const out = await PDFDocument.create();
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const box = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: dpi / 72 });
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.floor(vp.width)); c.height = Math.max(1, Math.floor(vp.height));
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: ctx, viewport: vp, intent: "print" }).promise;
+    const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", quality));
+    const img = await out.embedJpg(await blob.arrayBuffer());
+    const p = out.addPage([box.width, box.height]);
+    p.drawImage(img, { x: 0, y: 0, width: box.width, height: box.height });
+    c.width = 0; c.height = 0;
+    setBar(Math.round((i / pdf.numPages) * 85));
+  }
+  return out.save({ useObjectStreams: true });
+}
+
 /* ---- helpers for the converters ---- */
 /* Office builders (Excel/PowerPoint) */
 let _office = null;
@@ -590,9 +632,27 @@ async function getOffice() { if (!_office) _office = await import("./office.js")
 async function buildXlsx(rows, JSZip) { const o = await getOffice(); return o.buildXlsx(rows, JSZip); }
 async function buildPptx(slides, JSZip) { const o = await getOffice(); return o.buildPptx(slides, JSZip); }
 
+/* Carica un PDF con messaggi comprensibili se il file non va. */
+async function loadPdfDoc(file) {
+  const { PDFDocument } = await getPdfLib();
+  try {
+    return await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
+  } catch (e) {
+    console.error(e);
+    if (/encrypt|password/i.test(e.message || "")) throw new Error("Questo PDF è protetto da password: aprilo con il programma che usi di solito, togli la protezione e riprova.");
+    throw new Error("Non riesco a leggere questo file: non è un PDF valido o è danneggiato. Prova ad aprirlo con un lettore PDF.");
+  }
+}
+
 async function extractPdfPages(file) {
   const pdfjsLib = await getPdfJs();
-  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), standardFontDataUrl: location.origin + "/standard_fonts/" }).promise;
+  let pdf;
+  try {
+    pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), standardFontDataUrl: location.origin + "/standard_fonts/" }).promise;
+  } catch (e) {
+    console.error(e);
+    throw new Error("Non riesco a leggere questo PDF: il file è danneggiato o protetto. Prova ad aprirlo con un lettore PDF e a salvarlo di nuovo.");
+  }
   const pages = [];
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
@@ -631,7 +691,7 @@ let _ffmpeg = null, _ffmpegLoading = null;
 async function getFfmpeg() {
   if (_ffmpeg) return _ffmpeg;
   if (!_ffmpegLoading) {
-    _ffmpegLoading = (async () => {
+    const load = (async () => {
       const mod = await import("@ffmpeg/ffmpeg");
       const ff = new mod.FFmpeg();
       ff.on("progress", ({ progress }) => { if (progress >= 0 && progress <= 1) setBar(Math.round(10 + progress * 85)); });
@@ -642,8 +702,16 @@ async function getFfmpeg() {
         wasmURL: base + "/ffmpeg-core.wasm",
         workerURL: base + "/ffmpeg-core.worker.js",
       });
-      _ffmpeg = ff; return ff;
+      return ff;
     })();
+    // Se il download del motore si blocca, l'utente deve ricevere un messaggio e poter riprovare.
+    const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 120000));
+    _ffmpegLoading = Promise.race([load, timeout]).then((ff) => { _ffmpeg = ff; return ff; }).catch((e) => {
+      // Un caricamento fallito non deve bloccare i tentativi successivi.
+      _ffmpeg = null; _ffmpegLoading = null;
+      console.error(e);
+      throw new Error("Il motore audio-video (circa 30 MB) non si è caricato. Controlla la connessione e premi di nuovo il pulsante: il sito riprova da zero.");
+    });
   }
   return _ffmpegLoading;
 }
@@ -651,12 +719,17 @@ async function runFfmpeg(file, outName, args) {
   const ff = await getFfmpeg();
   const inName = "input" + (file.name.match(/\.[a-z0-9]+$/i)?.[0] || ".bin");
   await ff.writeFile(inName, new Uint8Array(await file.arrayBuffer()));
-  const ret = await ff.exec(args(inName, outName));
-  if (ret !== 0) throw new Error("Conversione non riuscita. Prova con un file più corto o un altro formato di uscita.");
-  const data = await ff.readFile(outName);
-  try { await ff.deleteFile(inName); } catch {}
-  try { await ff.deleteFile(outName); } catch {}
-  return new Blob([data], {});
+  try {
+    const ret = await ff.exec(args(inName, outName));
+    if (ret !== 0) throw new Error("Conversione non riuscita. Prova con un file più corto o un altro formato di uscita.");
+    const data = await ff.readFile(outName);
+    if (!data || !data.byteLength) throw new Error("Il file convertito è vuoto. Prova con un altro file o formato.");
+    return new Blob([data], {});
+  } finally {
+    // I file temporanei si cancellano sempre, anche quando qualcosa va storto.
+    try { await ff.deleteFile(inName); } catch {}
+    try { await ff.deleteFile(outName); } catch {}
+  }
 }
 
 
@@ -665,7 +738,7 @@ const ACTIONS = {
     const { PDFDocument } = await getPdfLib();
     const out = await PDFDocument.create();
     for (let i = 0; i < state.files.length; i++) {
-      const src = await PDFDocument.load(await state.files[i].file.arrayBuffer(), { ignoreEncryption: true });
+      const src = await loadPdfDoc(state.files[i].file);
       (await out.copyPages(src, src.getPageIndices())).forEach((p) => out.addPage(p));
       setBar(Math.round(((i + 1) / state.files.length) * 100));
     }
@@ -679,7 +752,7 @@ const ACTIONS = {
 
   async split() {
     const { PDFDocument } = await getPdfLib();
-    const src = await PDFDocument.load(await state.files[0].file.arrayBuffer(), { ignoreEncryption: true });
+    const src = await loadPdfDoc(state.files[0].file);
     const total = src.getPageCount();
     const mode = document.querySelector("input[name=splitMode]:checked").value;
     const base = sanitize($("#outName").value) || "PDF-diviso";
@@ -697,15 +770,28 @@ const ACTIONS = {
     } else {
       const text = $("#splitRanges")?.value || "";
       const wanted = new Set();
+      let ignored = 0;
       text.split(",").forEach((part) => {
-        const m = part.trim().match(/^(\d+)\s*-\s*(\d+)$/);
-        if (m) { for (let p = +m[1]; p <= +m[2]; p++) wanted.add(p); }
-        else if (/^\d+$/.test(part.trim())) wanted.add(+part.trim());
+        const t = part.trim();
+        if (!t) return;
+        const m = t.match(/^(\d+)\s*-\s*(\d+)$/);
+        if (m) {
+          let a = +m[1], b = +m[2];
+          if (a > b) { const tmp = a; a = b; b = tmp; }
+          // Solo le pagine che esistono: un intervallo enorme non fa un ciclo infinito.
+          a = Math.max(1, a); b = Math.min(total, b);
+          if (a > b) { ignored++; return; }
+          for (let p = a; p <= b; p++) wanted.add(p);
+        } else if (/^\d+$/.test(t)) {
+          const p = +t;
+          if (p >= 1 && p <= total) wanted.add(p); else ignored++;
+        } else ignored++;
       });
-      const indices = [...wanted].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b).map((p) => p - 1);
-      if (!indices.length) throw new Error(`Scrivi intervalli validi, es. 1-3, 5. Il PDF ha ${total} pagine.`);
+      const indices = [...wanted].sort((a, b) => a - b).map((p) => p - 1);
+      if (!indices.length) throw new Error(`Scrivi intervalli validi, es. 1-3, 5. Il PDF ha ${total} ${total === 1 ? "pagina" : "pagine"}.`);
       await save(indices, `${base}.pdf`);
-      doneMsg(`Pronto! Estratte ${indices.length} pagine.`);
+      if (ignored) toast(`${ignored} ${ignored === 1 ? "valore ignorato" : "valori ignorati"}: fuori dalle ${total} pagine del PDF`);
+      doneMsg(`Pronto! Estratte ${indices.length} ${indices.length === 1 ? "pagina" : "pagine"} su ${total}.`);
     }
     toast("PDF diviso");
   },
@@ -713,18 +799,30 @@ const ACTIONS = {
   async compressPdf() {
     const { PDFDocument } = await getPdfLib();
     const level = $("#pdfLevel").value;
-    const src = await PDFDocument.load(await state.files[0].file.arrayBuffer(), { ignoreEncryption: true });
+    const file = state.files[0].file;
+    const before = state.files[0].size;
+    const src = await loadPdfDoc(file);
     const out = await PDFDocument.create();
     (await out.copyPages(src, src.getPageIndices())).forEach((p) => out.addPage(p));
-    if (level === "max") out.setTitle("");
-    const bytes = await out.save({ useObjectStreams: level !== "low" });
+    let bytes = await out.save({ useObjectStreams: level !== "low" });
+    let mode = "testo";
+    if (level !== "low") {
+      // Vera ricompressione: ogni pagina viene resa come immagine JPG di qualità scelta.
+      try {
+        const jpg = await rasterizePdf(file, level === "max" ? 96 : 130, level === "max" ? 0.6 : 0.78);
+        if (jpg && jpg.byteLength < bytes.byteLength) { bytes = jpg; mode = "immagini"; }
+      } catch (e) { console.warn("Ricompressione delle immagini non riuscita", e); }
+    }
     const name = (sanitize($("#outName").value) || "PDF-compresso") + ".pdf";
     addResult(trackUrl(URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }))),
-      name, `${fmtSize(bytes.byteLength)} (prima: ${fmtSize(state.files[0].size)})`);
+      name, `${fmtSize(bytes.byteLength)} (prima: ${fmtSize(before)})`);
     setBar(100);
-    doneMsg(bytes.byteLength < state.files[0].size
-      ? `Pronto! Peso ridotto: da ${fmtSize(state.files[0].size)} a ${fmtSize(bytes.byteLength)}.`
-      : "Pronto. Il file è già leggero: il peso è quasi uguale all'originale.");
+    const how = mode === "immagini"
+      ? " Le pagine sono state ricompresse come immagini: il testo non si può più selezionare."
+      : " Il PDF conteneva già immagini leggere: ho ridotto solo la struttura interna e il testo resta selezionabile.";
+    doneMsg(bytes.byteLength < before
+      ? `Pronto! Peso ridotto: da ${fmtSize(before)} a ${fmtSize(bytes.byteLength)}.${how}`
+      : `Pronto. Il file era già leggero: il risultato pesa ${fmtSize(bytes.byteLength)} (prima ${fmtSize(before)}). Ti conviene tenere l'originale.`);
     toast("PDF compresso");
   },
 
@@ -779,13 +877,15 @@ const ACTIONS = {
       c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
       await page.render({ canvasContext: c.getContext("2d"), viewport: vp, intent: "print" }).promise;
       const png = await new Promise((r) => c.toBlob(r, "image/png"));
-      slides.push({ title: `Pagina ${i}`, text: (pages[i - 1] || []).join(" "), img: await png.arrayBuffer(), w: c.width, h: c.height });
+      slides.push({ title: `Pagina ${i}`, lines: pages[i - 1] || [], img: await png.arrayBuffer(), w: c.width, h: c.height });
       setBar(Math.round((i / pdf.numPages) * 100));
     }
-    const pptxBlob = await buildPptx(slides, await getZip());
+    const { blob: pptxBlob, count } = await buildPptx(slides, await getZip());
     const name = (sanitize($("#outName").value) || "presentazione") + ".pptx";
-    addResult(trackUrl(URL.createObjectURL(pptxBlob)), name, `${fmtSize(pptxBlob.size)} · ${numPages} diapositive`);
-    doneMsg(`Pronto! Ogni pagina è diventata una diapositiva con immagine e testo (${numPages}).`);
+    addResult(trackUrl(URL.createObjectURL(pptxBlob)), name, `${fmtSize(pptxBlob.size)} · ${count} diapositive`);
+    doneMsg(count > numPages
+      ? `Pronto! ${count} diapositive da ${numPages} ${numPages === 1 ? "pagina" : "pagine"}: dove il testo è lungo continua nella diapositiva «segue».`
+      : `Pronto! Ogni pagina è diventata una diapositiva con immagine e testo (${numPages}).`);
     toast("Presentazione creata");
   },
 
@@ -851,7 +951,10 @@ const ACTIONS = {
     const base = sanitize($("#outName").value) || "immagine";
     for (let i = 0; i < state.files.length; i++) {
       const f = state.files[i];
-      const bmp = await loadBitmap(f.file);
+      if (/\.(heic|heif)$/i.test(f.name)) throw new Error("Le foto HEIC non si possono leggere nel browser: apri la foto su iPhone, salvala come JPG e ricarica qui il file JPG.");
+      let bmp;
+      try { bmp = await loadBitmap(f.file); }
+      catch { throw new Error(`Immagine non leggibile: ${f.name}. Se è AVIF o HEIC, convertila prima in PNG o JPG.`); }
       const canvas = document.createElement("canvas");
       canvas.width = bmp.width; canvas.height = bmp.height;
       const ctx = canvas.getContext("2d");
@@ -916,10 +1019,13 @@ const ACTIONS = {
       try { zip = await JSZip.loadAsync(f.file); } catch { throw new Error("Non riesco ad aprire questo file: serve un archivio ZIP valido."); }
       const entries = Object.values(zip.files).filter((e) => !e.dir);
       if (!entries.length) throw new Error("Lo ZIP non contiene file.");
+      const usedNames = new Set();
       for (let i = 0; i < entries.length; i++) {
         const e = entries[i];
         const blob = await e.async("blob");
-        const outName = e.name.split("/").filter(Boolean).pop() || e.name;
+        const raw = e.name.split("/").filter(Boolean).pop() || e.name;
+        const outName = uniqueName(raw, usedNames);
+        usedNames.add(outName);
         addResult(trackUrl(URL.createObjectURL(blob)), outName, `${fmtSize(blob.size)} · dallo ZIP`);
         setBar(Math.round(((i + 1) / entries.length) * 100));
       }
@@ -931,8 +1037,7 @@ const ACTIONS = {
     const used = new Set();
     for (let i = 0; i < state.files.length; i++) {
       const f = state.files[i];
-      let name = f.name || `file-${i + 1}`;
-      if (used.has(name)) { const parts = name.split("."); name = parts.length > 1 ? `${parts.slice(0, -1).join(".")}-${i + 1}.${parts.pop()}` : `${name}-${i + 1}`; }
+      const name = uniqueName(f.name || `file-${i + 1}`, used);
       used.add(name);
       zip.file(name, f.file);
       setBar(Math.round(((i + 1) / state.files.length) * 80));
@@ -991,8 +1096,19 @@ const ACTIONS = {
     }
     if (!chapters.length) throw new Error("Nessun testo trovato nell'EPUB: potrebbe essere protetto (DRM) o senza capitoli leggibili.");
     const docPdf = await PDFDocument.create();
-    const font = await docPdf.embedFont(StandardFonts.Helvetica);
-    const bold = await docPdf.embedFont(StandardFonts.HelveticaBold);
+    let font, bold;
+    try {
+      // Font Unicode (DejaVu, licenza libera): latino, greco, cirillico e molti simboli.
+      const fk = await import("@pdf-lib/fontkit");
+      docPdf.registerFontkit(fk.default || fk);
+      const load = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer());
+      font = await docPdf.embedFont(await load("/fonts/DejaVuSans.ttf"), { subset: true });
+      bold = await docPdf.embedFont(await load("/fonts/DejaVuSans-Bold.ttf"), { subset: true });
+    } catch (e) {
+      console.warn("Font Unicode non disponibile: uso i font standard.", e);
+      font = await docPdf.embedFont(StandardFonts.Helvetica);
+      bold = await docPdf.embedFont(StandardFonts.HelveticaBold);
+    }
     const W = 595, H = 842, M = 56, LH = 16;
     const wrap = (text, size, fnt) => {
       const words = text.split(/\s+/).filter(Boolean);
@@ -1147,17 +1263,18 @@ function setupConv() {
   function addConv(files) {
     const imgs = [...files].filter((f) => f.type.startsWith("image/"));
     if (!imgs.length) { toast("Servono immagini"); return; }
-    convUrls.forEach((u) => URL.revokeObjectURL(u)); convUrls.length = 0;
     imgs.forEach((f) => { const url = URL.createObjectURL(f); convUrls.push(url); convFiles.push({ id: uid(), file: f, name: f.name, size: f.size, url }); });
     renderConv(); toast(imgs.length === 1 ? "Immagine aggiunta" : `${imgs.length} immagini aggiunte`);
   }
-  $("#convPick").addEventListener("click", (e) => { e.stopPropagation(); cInput.click(); });
-  convDrop.addEventListener("click", () => cInput.click());
-  cInput.addEventListener("change", () => { addConv(cInput.files); cInput.value = ""; });
-  ["dragenter", "dragover"].forEach((ev) => convDrop.addEventListener(ev, (e) => { e.preventDefault(); convDrop.classList.add("drag"); }));
-  ["dragleave", "drop"].forEach((ev) => convDrop.addEventListener(ev, (e) => { e.preventDefault(); convDrop.classList.remove("drag"); }));
-  convDrop.addEventListener("drop", (e) => addConv(e.dataTransfer.files));
-  $("#convClear").addEventListener("click", () => { convFiles.forEach((f) => URL.revokeObjectURL(f.url)); convFiles.length = 0; convUrls.forEach((u) => URL.revokeObjectURL(u)); convUrls.length = 0; renderConv(); });
+  // Proprieta, non addEventListener: aprendo lo strumento piu volte il clic non si moltiplica.
+  $("#convPick").onclick = (e) => { e.stopPropagation(); cInput.click(); };
+  convDrop.onclick = () => cInput.click();
+  cInput.onchange = () => { addConv(cInput.files); cInput.value = ""; };
+  convDrop.ondragenter = (e) => { e.preventDefault(); convDrop.classList.add("drag"); };
+  convDrop.ondragover = (e) => { e.preventDefault(); convDrop.classList.add("drag"); };
+  convDrop.ondragleave = (e) => { e.preventDefault(); convDrop.classList.remove("drag"); };
+  convDrop.ondrop = (e) => { e.preventDefault(); convDrop.classList.remove("drag"); addConv(e.dataTransfer.files); };
+  $("#convClear").onclick = () => { convFiles.forEach((f) => URL.revokeObjectURL(f.url)); convFiles.length = 0; convUrls.forEach((u) => URL.revokeObjectURL(u)); convUrls.length = 0; renderConv(); };
   renderConv();
 }
 $("#convRun").addEventListener("click", async () => {
@@ -1233,7 +1350,7 @@ function setupQr() {
       }, "image/png");
     } catch { out.innerHTML = ""; hint.textContent = "Testo troppo lungo per un codice QR."; }
   }
-  [text, $("#qrSize"), $("#qrColor")].forEach((el) => el.addEventListener("input", draw));
+  [text, $("#qrSize"), $("#qrColor")].forEach((el) => { el.oninput = draw; });
   draw();
 }
 
@@ -1269,14 +1386,14 @@ function setupPassword() {
     mText.textContent = `Forza stimata: ${bits} bit — ${bits < 60 ? "corta, aggiungi caratteri" : bits < 100 ? "buona" : "molto forte"}.`;
     return pwd;
   }
-  $("#passGen").addEventListener("click", gen);
-  [len, ...boxes].forEach((el) => el.addEventListener("input", gen));
-  $("#passCopy").addEventListener("click", async () => {
+  $("#passGen").onclick = gen;
+  [len, ...boxes].forEach((el) => { el.oninput = gen; });
+  $("#passCopy").onclick = async () => {
     const v = out.textContent;
     if (!v || v.startsWith("Scegli")) return;
     try { await navigator.clipboard.writeText(v); toast("Password copiata ✓"); }
     catch { toast("Copia manuale: seleziona il testo"); }
-  });
+  };
   gen();
 }
 
@@ -1289,7 +1406,8 @@ const CALCS = {
     ],
     calc(v) {
       const peso = num(v.peso), h = num(v.altezza) / 100;
-      if (!(peso > 0) || !(h > 0)) return [["Inserisci peso e altezza validi.", ""]];
+      if (!okNum(peso) || !okNum(h) || peso <= 0 || h <= 0) return [["Inserisci peso e altezza validi: due numeri maggiori di zero.", ""]];
+      if (h > 3) return [["L'altezza va scritta in centimetri (es. 175).", ""]];
       const imc = peso / (h * h);
       const cat = imc < 18.5 ? "Sottopeso" : imc < 25 ? "Normopeso ✓" : imc < 30 ? "Sovrappeso" : "Obesità";
       const ideal = [18.5 * h * h, 24.9 * h * h];
@@ -1309,7 +1427,9 @@ const CALCS = {
     ],
     calc(v) {
       const imp = num(v.importo), ore = num(v.ore), sett = num(v.settimane);
-      if (!(imp > 0) || !(ore > 0) || !(sett > 0)) return [["Inserisci valori validi.", ""]];
+      if (!okNum(imp) || !okNum(ore) || !okNum(sett) || imp <= 0 || ore <= 0 || sett <= 0) return [["Inserisci valori validi: numeri maggiori di zero.", ""]];
+      if (ore > 168) return [["Le ore a settimana non possono superare 168.", ""]];
+      if (sett > 52) return [["Le settimane all'anno non possono superare 52.", ""]];
       let annuo, mensile, orario;
       if (v.mode === "annuo") { annuo = imp; mensile = imp / 12; orario = imp / (ore * sett); }
       else if (v.mode === "mensile") { mensile = imp; annuo = imp * 12; orario = imp * 12 / (ore * sett); }
@@ -1324,8 +1444,10 @@ const CALCS = {
       { id: "anni", label: "Durata (anni)", value: "25" },
     ],
     calc(v) {
-      const P = num(v.importo), r = num(v.tasso) / 100 / 12, n = Math.round(num(v.anni) * 12);
-      if (!(P > 0) || !(n > 0) || num(v.tasso) < 0) return [["Inserisci valori validi.", ""]];
+      const tasso = num(v.tasso), anni = num(v.anni);
+      const P = num(v.importo), r = tasso / 100 / 12, n = Math.round(anni * 12);
+      if (!okNum(P) || !okNum(tasso) || !okNum(anni) || P <= 0 || n <= 0 || tasso < 0) return [["Inserisci valori validi: importo e durata maggiori di zero, tasso non negativo.", ""]];
+      if (anni > 100) return [["La durata massima è 100 anni.", ""]];
       const rata = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n));
       return [["Rata mensile", eur(rata)], ["Totale interessi", eur(rata * n - P)], ["Costo totale", eur(rata * n)]];
     },
@@ -1338,7 +1460,7 @@ const CALCS = {
     ],
     calc(v) {
       const a = num(v.a), b = num(v.b);
-      if (isNaN(a) || isNaN(b)) return [["Inserisci due numeri.", ""]];
+      if (!okNum(a) || !okNum(b)) return [["Inserisci due numeri validi.", ""]];
       if (v.tipo === "of") return [[`${a}% di ${b}`, (a / 100 * b).toLocaleString("it-IT", { maximumFractionDigits: 4 })]];
       if (v.tipo === "what") return b === 0 ? [["Divisione per zero.", ""]] : [[`${a} è il … di ${b}`, (a / b * 100).toLocaleString("it-IT", { maximumFractionDigits: 2 }) + "%"]];
       if (v.tipo === "change") {
@@ -1346,6 +1468,8 @@ const CALCS = {
         const d = (b - a) / Math.abs(a) * 100;
         return [[`Variazione da ${a} a ${b}`, (d >= 0 ? "+" : "") + d.toLocaleString("it-IT", { maximumFractionDigits: 2 }) + "%"]];
       }
+      if (a < 0 || a > 100) return [["Lo sconto deve essere tra 0 e 100%.", ""]];
+      if (b < 0) return [["Il prezzo non può essere negativo.", ""]];
       return [["Prezzo dopo lo sconto", eur(b - b * a / 100)], ["Risparmio", eur(b * a / 100)]];
     },
   },
@@ -1357,7 +1481,7 @@ const CALCS = {
     ],
     calc(v) {
       const imp = num(v.importo), r = num(v.aliquota) / 100;
-      if (!(imp >= 0) || isNaN(imp)) return [["Inserisci un importo valido.", ""]];
+      if (!okNum(imp) || !okNum(r) || imp < 0) return [["Inserisci un importo valido: un numero maggiore o uguale a zero.", ""]];
       let netto, iva, lordo;
       if (v.mode === "netto") { netto = imp; iva = imp * r; lordo = netto + iva; }
       else { lordo = imp; netto = imp / (1 + r); iva = lordo - netto; }
@@ -1497,15 +1621,38 @@ function setupCalc(kind) {
 }
 
 /* ---------------- HTML -> PDF print & Text -> Word ---------------- */
+/* L'HTML scritto dall'utente non deve eseguire codice: tolgo script, eventi e link javascript. */
+function sanitizeHtmlDoc(src) {
+  const doc = new DOMParser().parseFromString(src, "text/html");
+  doc.querySelectorAll("script, iframe, object, embed, base, noscript").forEach((n) => n.remove());
+  doc.querySelectorAll("meta[http-equiv]").forEach((n) => {
+    if ((n.getAttribute("http-equiv") || "").toLowerCase() === "refresh") n.remove();
+  });
+  doc.querySelectorAll("*").forEach((el) => {
+    [...el.attributes].forEach((a) => {
+      const name = a.name.toLowerCase();
+      const val = a.value.trim();
+      const isUrlAttr = ["href", "src", "xlink:href", "formaction", "action", "poster"].includes(name);
+      if (name.startsWith("on") || (isUrlAttr && /^javascript:/i.test(val)) || (isUrlAttr && /^data:text\/html/i.test(val))) el.removeAttribute(a.name);
+    });
+  });
+  const head = doc.head || doc.documentElement.insertBefore(doc.createElement("head"), doc.documentElement.firstChild);
+  const meta = doc.createElement("meta");
+  meta.setAttribute("http-equiv", "Content-Security-Policy");
+  meta.setAttribute("content", "default-src 'none'; script-src 'none'; frame-src 'none'; style-src 'unsafe-inline' *; img-src * data:; font-src * data:; media-src *");
+  head.prepend(meta);
+  return "<!doctype html>" + doc.documentElement.outerHTML;
+}
 function setupHtml() {
   $("#htmlPdfBtn").onclick = () => {
     const src = $("#htmlSrc").value;
     const st = $("#htmlStatus");
     if (!src.trim()) { st.textContent = "Incolla prima il codice HTML."; st.className = "status err"; return; }
-    const url = URL.createObjectURL(new Blob([src], { type: "text/html" }));
+    const safe = sanitizeHtmlDoc(src);
+    const url = URL.createObjectURL(new Blob([safe], { type: "text/html" }));
     const w = window.open(url, "_blank");
     if (!w) { st.textContent = "Il browser ha bloccato la nuova scheda. Consenti i pop-up per questo sito."; st.className = "status err"; URL.revokeObjectURL(url); return; }
-    st.textContent = "Pagina aperta in una nuova scheda. Premi Ctrl+P (Cmd+P su Mac) e scegli «Salva come PDF».";
+    st.textContent = "Pagina aperta in una nuova scheda. Premi Ctrl+P (Cmd+P su Mac) e scegli «Salva come PDF». Gli script del codice sono disattivati.";
     st.className = "status ok";
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
