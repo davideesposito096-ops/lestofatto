@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { CONTENT } from "../src/content.js";
+import { VARIANT_CONTENT } from "../src/variant-content.js";
 
 const js = readFileSync("src/main.js", "utf8");
 function extractArray(name) {
@@ -31,7 +32,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const variantName = (v) => v.name || (v.from && v.to ? `${v.from} in ${v.to}` : v.slug);
 const variantDesc = (v) =>
   v.from && v.to
-    ? `Converti ${v.from} in ${v.to} gratis nel browser. Il formato di uscita è già impostato su ${v.to}: aggiungi il file e scarica il risultato. I file restano sul tuo computer, senza registrazione.`
+    ? `Converti ${v.from} in ${v.to} gratis nel browser, senza registrazione. Il formato di uscita è già impostato: aggiungi il file e scarica il risultato.`
     : `${variantName(v)} gratis nel browser. I file restano sul tuo computer, senza registrazione e senza limiti.`;
 const toolById = Object.fromEntries(TOOLS.map((t) => [t.id, t]));
 const site = "https://lestofatto.it";
@@ -46,8 +47,9 @@ if (!cssFile || !jsFile) throw new Error("built assets not found");
 
 const baseHtml = readFileSync("dist/index.html", "utf8");
 
-function makePage(title, desc, slug, seoHtml) {
+function makePage(title, desc, slug, seoHtml, opts = {}) {
   let h = baseHtml;
+  const canonical = (opts.canonical || slug).replace(/^\/+/, "");
   // Title + meta
   h = h.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`);
   if (!/<title>/i.test(h)) h = h.replace("</title>", "</title>");
@@ -56,16 +58,21 @@ function makePage(title, desc, slug, seoHtml) {
     h = h.replace(/(<meta charset[^>]*>)/i, `$1<title>${esc(title)}</title>`);
   }
   h = h.replace(/<meta name="description" content="[^"]*" ?\/?>/i, `<meta name="description" content="${esc(desc)}" />`);
-  h = h.replace(/<link rel="canonical" href="[^"]*" ?\/?>/i, `<link rel="canonical" href="${site}/${slug}" />`);
+  h = h.replace(/<meta name="robots" content="[^"]*" ?\/?>/i, `<meta name="robots" content="${opts.noindex ? "noindex,follow" : "index,follow"}" />`);
+  h = h.replace(/<link rel="canonical" href="[^"]*" ?\/?>/i, `<link rel="canonical" href="${site}/${canonical}" />`);
   h = h.replace(/<meta property="og:title" content="[^"]*" ?\/?>/i, `<meta property="og:title" content="${esc(title)}" />`);
   h = h.replace(/<meta property="og:description" content="[^"]*" ?\/?>/i, `<meta property="og:description" content="${esc(desc)}" />`);
-  h = h.replace(/<meta property="og:url" content="[^"]*" ?\/?>/i, `<meta property="og:url" content="${site}/${slug}" />`);
+  h = h.replace(/<meta property="og:url" content="[^"]*" ?\/?>/i, `<meta property="og:url" content="${site}/${canonical}" />`);
   h = h.replace(/<meta name="twitter:title" content="[^"]*" ?\/?>/i, `<meta name="twitter:title" content="${esc(title)}" />`);
   h = h.replace(/<meta name="twitter:description" content="[^"]*" ?\/?>/i, `<meta name="twitter:description" content="${esc(desc)}" />`);
   // Remove JSON-LD FAQ that describes home only? Keep but it's generic - keep as is for tool pages FAQ is different; safest: remove FAQPage script
   h = h.replace(/<script type="application\/ld\+json">[\s\S]*?FAQPage[\s\S]*?<\/script>/, "");
   // Inject SEO content into seoBody and unhide, set toolTitle text as h1-like (toolTitle is h2; add h1 visually hidden? better: replace hero h1? Keep simple: set toolTitle text and add hidden h1)
-  h = h.replace(`<h2 id="toolTitle" class="tool-title"></h2>`, `<h1 id="toolTitle" class="tool-title">${esc(title.replace(" gratis online — LestoFatto", "").replace(" gratis — LestoFatto", ""))}</h1>`);
+  h = h.replace(`<h2 id="toolTitle" class="tool-title"></h2>`, `<h1 id="toolTitle" class="tool-title">${esc(opts.h1 || title.replace(" gratis online — LestoFatto", "").replace(" gratis — LestoFatto", ""))}</h1>`);
+  // La home ha gia' il suo H1: sulle pagine strumento lo si trasforma in testo
+  // decorativo, lasciando un solo H1 (il nome dello strumento).
+  h = h.replace(/<h1 class="reveal in">([\s\S]*?)<\/h1>/i, '<p class="hero-title reveal in">$1</p>');
+  h = h.replace(`<section id="tool" class="tool" hidden>`, `<section id="tool" class="tool">`);
   h = h.replace(`<section id="seoContent" class="seo" hidden>`, `<section id="seoContent" class="seo">`);
   h = h.replace(`<div id="seoBody"></div>`, `<div id="seoBody">${seoHtml}</div>`);
   // Related tools: inject simple links list
@@ -98,15 +105,13 @@ function seoForTool(t) {
 function seoForVariant(v) {
   const parent = toolById[v.parent];
   const nm = variantName(v);
-  const fromTo = v.from && v.to ? `${v.from} in ${v.to}` : nm;
-  const paras = [
-    `Convertire ${fromTo} è un'operazione semplice con questa pagina: il formato di uscita è già impostato, quindi non devi cercare nulla in un elenco. Aggiungi il file${v.exts ? ` (${v.exts.join(", ")})` : ""}, controlla il nome del file finale e premi il pulsante. Il risultato è pronto in pochi secondi e puoi scaricarlo subito, senza registrazione e senza costi.`,
-    `Tutto avviene nel browser, sul tuo computer o telefono: i file non vengono mai inviati a un server e spariscono quando chiudi la scheda. È importante saperlo per documenti riservati come registrazioni, contratti o immagini personali. Se ti serve un'altra conversione, apri lo strumento completo «${parent ? parent.name : ""}»: lì scegli tu il formato di uscita tra quelli disponibili.`,
-    `Puoi convertire un file alla volta o più file insieme, a seconda dello strumento. I nomi dei file finali seguono il nome originale, così ritrovi subito il risultato tra i download. Nessun limite di dimensione legato a un caricamento, perché non c'è nessun caricamento: la memoria del dispositivo è l'unico limite reale.`,
-  ];
-  const bullets = `<ul class="seo-bullets"><li>Aggiungi uno o più file adatti a questa conversione.</li><li>Controlla che il nome del file finale sia giusto (puoi cambiarlo).</li><li>Premi il pulsante e scarica il file convertito.</li><li>Nessun invio a server: tutto avviene sul tuo dispositivo.</li></ul>`;
-  const faqs = `<details><summary>È gratis?</summary><p>Sì. Nessun costo, nessuna registrazione e nessun limite di utilizzo.</p></details><details><summary>I miei file restano privati?</summary><p>Sì. La conversione avviene nel browser, sul tuo dispositivo. Nessun file viene caricato su un server.</p></details><details><summary>Posso scegliere un formato diverso?</summary><p>Apri lo strumento completo «${esc(parent ? parent.name : "")}» dalla sezione qui sotto: lì scegli tu il formato di uscita.</p></details>`;
-  return `<h2>${esc(nm)} — come funziona</h2>${paras.map((p) => `<p>${esc(p)}</p>`).join("")}${bullets}<h3>Domande frequenti</h3>${faqs}<h3>Strumenti correlati</h3>${relatedHtml(parent, v.slug)}`;
+  const vc = VARIANT_CONTENT[v.slug];
+  const intro = vc?.intro || `Convertire ${nm} è semplice: il formato di uscita è già impostato, aggiungi il file e scarica il risultato.`;
+  const useCases = vc?.useCases || ["Conversione di un file", "Preparazione di un allegato", "Uniformare formati diversi"];
+  const limits = vc?.limits || "La conversione avviene nel browser; la memoria del dispositivo è l'unico limite pratico.";
+  const faqs = (vc?.faqs || [["I miei file restano privati?", "Sì: la conversione avviene nel browser e nessun file viene caricato su un server."]])
+    .map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+  return `<h2>${esc(nm)} — come funziona</h2><p>${esc(intro)}</p><h3>Quando usarlo</h3><ul class="seo-bullets">${useCases.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><h3>Limiti da sapere</h3><p>${esc(limits)}</p><h3>Domande frequenti</h3>${faqs}<h3>Strumenti correlati</h3>${relatedHtml(parent, v.slug)}`;
 }
 
 let count = 0;
@@ -118,8 +123,14 @@ for (const t of TOOLS) {
   count++;
 }
 for (const v of VARIANTS) {
-  const title = `${variantName(v)} gratis online — LestoFatto`;
-  const html = makePage(title, variantDesc(v), v.slug, seoForVariant(v));
+  const vc = VARIANT_CONTENT[v.slug] || {};
+  const title = vc.title || `${variantName(v)} gratis online — LestoFatto`;
+  const desc = vc.description || variantDesc(v);
+  const html = makePage(title, desc, v.slug, seoForVariant(v), {
+    canonical: vc.canonical,
+    noindex: vc.index === false,
+    h1: variantName(v),
+  });
   writeFileSync(`dist/${v.slug}.html`, html, "utf8");
   count++;
 }

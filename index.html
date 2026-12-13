@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <title>LestoFatto — Strumenti gratis nel browser</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Strumenti gratis nel browser: unisci PDF, dividi PDF, comprimi PDF, converti immagini in PDF, PDF in Word, Excel e PowerPoint, codice QR, password, calcolatori. I file restano sul tuo computer." />
+    <meta name="description" content="Unisci, dividi e comprimi PDF, converti immagini, audio e video, crea QR e calcola online. Gratis nel browser, senza registrazione." />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#e5322d" />
     <link rel="canonical" href="https://lestofatto.it/" />
@@ -12,13 +12,13 @@
     <meta property="og:site_name" content="LestoFatto" />
     <meta property="og:locale" content="it_IT" />
     <meta property="og:title" content="LestoFatto — Strumenti gratis nel browser" />
-    <meta property="og:description" content="Strumenti gratis nel browser: unisci PDF, dividi PDF, comprimi PDF, converti immagini in PDF, PDF in Word, Excel e PowerPoint, codice QR, password, calcolatori. I file restano sul tuo computer." />
+    <meta property="og:description" content="Unisci, dividi e comprimi PDF, converti immagini, audio e video, crea QR e calcola online. Gratis nel browser, senza registrazione." />
     <meta property="og:url" content="https://lestofatto.it/" />
-    <meta property="og:image" content="https://lestofatto.it/logo.svg" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://lestofatto.it/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="LestoFatto — Strumenti gratis nel browser" />
-    <meta name="twitter:description" content="PDF, immagini, audio, video, ZIP, QR, password e calcolatori gratis. Nessun file lascia il tuo computer." />
-    <meta name="twitter:image" content="https://lestofatto.it/logo.svg" />
+    <meta name="twitter:description" content="Unisci, dividi e comprimi PDF, converti immagini, audio e video, crea QR e calcola online. Gratis nel browser, senza registrazione." />
+    <meta name="twitter:image" content="https://lestofatto.it/og.png" />
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"WebSite","name":"LestoFatto","url":"https://lestofatto.it/","inLanguage":"it-IT","description":"Strumenti gratis nel browser: PDF, immagini, codici QR, password e calcolatori. I file restano sul tuo computer."}
     </script>
@@ -27,8 +27,7 @@
     </script>
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="apple-touch-icon" href="/logo.svg" />
-    <!-- Google AdSense: incolla qui lo script del tuo account quando lo attivi. Esempio:
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
   </head>
   <body>
     <div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div></div>
@@ -59,7 +58,7 @@
       </section>
 
       <section id="strumenti" class="tiles-wrap">
-        <div id="catBar" class="cat-bar" role="tablist" aria-label="Categorie"></div>
+        <div id="catBar" class="cat-bar" role="group" aria-label="Filtra per categoria"></div>
         <div id="tiles"></div>
       </section>
 
@@ -71,12 +70,12 @@
 
         <!-- file tools share this -->
         <div id="fileTool" hidden>
-          <div id="drop" class="drop" tabindex="0" role="button" aria-label="Carica file">
+          <div id="drop" class="drop">
             <div class="drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
             <h2 id="dropTitle">Trascina qui i tuoi file</h2>
             <p>oppure</p>
             <button type="button" class="btn" id="pick">Seleziona file</button>
-            <input id="input" type="file" hidden />
+            <input id="input" type="file" hidden aria-label="Carica file" />
             <small>Restano solo sul tuo dispositivo.</small>
           </div>
 
@@ -102,12 +101,12 @@
 
         <!-- converter: image to PDF -->
         <div id="convTool" class="formcard" hidden>
-          <div id="convDrop" class="drop" tabindex="0" role="button" aria-label="Carica immagini">
+          <div id="convDrop" class="drop">
             <div class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg></div>
             <h2>Trascina qui le immagini</h2>
             <p>oppure</p>
             <button type="button" class="btn" id="convPick">Seleziona immagini</button>
-            <input id="convInput" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden />
+            <input id="convInput" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden aria-label="Carica immagini" />
             <small>Ogni immagine diventa una pagina del PDF. Restano solo sul tuo dispositivo.</small>
           </div>
           <div id="convPanel" class="panel" hidden>
@@ -207,7 +206,7 @@
 
     <footer>
       <p><b>LestoFatto</b> — Strumenti gratuiti che lavorano nel browser.</p>
-      <nav><a href="#strumenti">Strumenti</a><a href="#come">Come funziona</a><a href="#faq">Domande</a><a href="/privacy">Privacy</a><a href="/cookies">Cookie</a><a href="/about">Chi siamo</a><a href="/contact">Contatti</a></nav>
+      <nav><a href="#strumenti">Strumenti</a><a href="#come">Come funziona</a><a href="#faq">Domande</a><a href="/privacy">Privacy</a><a href="/cookies">Cookie</a><a href="/terms">Termini</a><a href="/about">Chi siamo</a><a href="/contact">Contatti</a></nav>
       <small>I file restano sul tuo dispositivo. Nessun dato viene raccolto.</small>
     </footer>
 

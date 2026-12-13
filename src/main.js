@@ -1,5 +1,6 @@
 import "./style.css";
 import { CONTENT } from "./content.js";
+import { VARIANT_CONTENT } from "./variant-content.js";
 
 /* Lazy loaders: heavy PDF/QR libraries load only when a tool needs them */
 let _pdfLib = null, _pdfjs = null, _qrcode = null;
@@ -189,6 +190,10 @@ function setMeta(title, desc, path) {
   });
   document.head.appendChild(ld);
 }
+function setRobots(content) {
+  const el = document.querySelector('meta[name="robots"]');
+  if (el) el.setAttribute("content", content);
+}
 
 const FAQS = [
   ["I miei file sono sicuri?", "Sì. Tutti gli strumenti lavorano solo sul tuo computer, nel browser. Nessun file viene inviato a un server. Chiudi la scheda e tutto sparisce."],
@@ -211,7 +216,7 @@ const fileTool = $("#fileTool"), qrTool = $("#qrTool"), passTool = $("#passTool"
 const htmlTool = $("#htmlTool"), textWordTool = $("#textWordTool");
 const drop = $("#drop"), input = $("#input"), panel = $("#panel"), list = $("#list");
 const convTool = $("#convTool"), convDrop = $("#convDrop"), convPanel = $("#convPanel");
-const convFiles = []; const convUrls = []; 
+const convFiles = []; const convUrls = []; let convResultUrls = [];
 
 /* ---------------- helpers ---------------- */
 const fmtSize = (b) => b < 1024 * 1024 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1024 / 1024).toFixed(2)} MB`;
@@ -281,6 +286,7 @@ function renderCatBar() {
 }
 function renderTiles(filter = "") {
   const q = filter.trim().toLowerCase();
+  tilesEl.classList.toggle("filtered", !!q || activeCat !== "all");
   const base = activeCat === "all" ? TOOLS : TOOLS.filter((t) => t.cat === activeCat);
   const items = base.filter((t) => !q || (t.name + " " + t.desc).toLowerCase().includes(q));
   if (!items.length) { tilesEl.innerHTML = `<p class="empty">Nessuno strumento trovato per «${esc(filter)}». Prova con “PDF” o “QR”.</p>`; return; }
@@ -300,10 +306,11 @@ $("#search").addEventListener("input", (e) => renderTiles(e.target.value));
 function openTool(id, variantSlug = null) {
   currentVariant = variantSlug ? (VARIANTS.find((v) => v.slug === variantSlug) || null) : null;
   currentTool = TOOLS.find((t) => t.id === id);
+  const vc = currentVariant ? VARIANT_CONTENT[currentVariant.slug] : null;
   releaseThumbs(); state.files = []; clearResults(); input.value = "";
   $("#status").textContent = ""; setBar(0);
   $("#toolTitle").textContent = currentVariant ? variantName(currentVariant) : currentTool.name;
-  $("#toolDesc").textContent = currentVariant ? variantDesc(currentVariant) : currentTool.desc;
+  $("#toolDesc").textContent = currentVariant ? (vc?.description || variantDesc(currentVariant)) : currentTool.desc;
 
   fileTool.hidden = currentTool.kind !== "files";
   convTool.hidden = currentTool.kind !== "conv";
@@ -321,10 +328,13 @@ function openTool(id, variantSlug = null) {
   if (currentTool.kind === "html") setupHtml();
   if (currentTool.kind === "textword") setupTextWord();
   renderSeo(currentTool);
-  if (currentVariant) setMeta(variantTitle(currentVariant), variantDesc(currentVariant), "/" + currentVariant.slug);
+  if (currentVariant) {
+    setMeta(vc?.title || variantTitle(currentVariant), vc?.description || variantDesc(currentVariant), vc?.canonical || "/" + currentVariant.slug);
+    setRobots(vc?.index === false ? "noindex,follow" : "index,follow");
+  }
   else {
     const meta = TOOL_META[currentTool.id];
-    if (meta) setMeta(meta.title, meta.desc, "/" + currentTool.id);
+    if (meta) { setMeta(meta.title, meta.desc, "/" + currentTool.id); setRobots("index,follow"); }
   }
 
   toolSec.hidden = false; tilesWrap.hidden = true;
@@ -432,17 +442,14 @@ async function renderSeo(tool) {
   const sec = $("#seoContent");
   if (currentVariant) {
     const v = currentVariant;
+    const vc = VARIANT_CONTENT[v.slug];
     sec.hidden = false;
     const nm = variantName(v);
-    const fromTo = v.from && v.to ? `${v.from} in ${v.to}` : nm;
-    const paras = [
-      `Convertire ${fromTo} è semplice con questa pagina: il formato di uscita è già impostato, quindi non devi cercare nulla in un elenco. Aggiungi il file ${v.from ? `(${v.exts ? v.exts.join(", ") : v.from})` : ""}, controlla il nome del file finale e premi il pulsante. Il risultato è pronto in pochi secondi e puoi scaricarlo subito, senza registrazione e senza costi.`,
-      `Tutto avviene nel browser, sul tuo computer o telefono: i file non vengono mai inviati a un server e spariscono quando chiudi la scheda. È importante saperlo per documenti riservati come registrazioni, contratti o immagini personali. Se ti serve un'altra conversione, apri lo strumento completo «${esc(tool.name)}»: lì scegli tu il formato di uscita tra quelli disponibili.`,
-      `Puoi convertire un file alla volta o più file insieme, a seconda dello strumento. I nomi dei file finali seguono il nome originale, così ritrovi subito il risultato tra i download. Nessun limite di dimensione legato a un caricamento, perché non c'è nessun caricamento: la memoria del dispositivo è l'unico limite reale.`,
-    ];
-    const bullets = `<ul class="seo-bullets"><li>Aggiungi uno o più file adatti a questa conversione.</li><li>Controlla che il nome del file finale sia giusto (puoi cambiarlo).</li><li>Premi il pulsante e scarica il file convertito.</li><li>Nessun invio a server: tutto avviene sul tuo dispositivo.</li></ul>`;
-    const faqs = `<details><summary>È gratis?</summary><p>Sì. Nessun costo, nessuna registrazione e nessun limite di utilizzo.</p></details><details><summary>I miei file restano privati?</summary><p>Sì. La conversione avviene nel browser, sul tuo dispositivo. Nessun file viene caricato su un server.</p></details><details><summary>Posso scegliere un formato diverso?</summary><p>Apri lo strumento completo «${esc(tool.name)}» dalla sezione qui sotto: lì scegli tu il formato di uscita.</p></details>`;
-    $("#seoBody").innerHTML = `<h2>${esc(nm)} — come funziona</h2>${paras.map((x) => `<p>${esc(x)}</p>`).join("")}${bullets}<h3>Domande frequenti</h3>${faqs}`;
+    const intro = vc?.intro || `Convertire ${nm} è semplice: il formato di uscita è già impostato, aggiungi il file e scarica il risultato.`;
+    const useCases = vc?.useCases || ["Conversione di un file", "Preparazione di un allegato", "Uniformare formati diversi"];
+    const limits = vc?.limits || "La conversione avviene nel browser; la memoria del dispositivo è l'unico limite pratico.";
+    const faqs = (vc?.faqs || [["I miei file restano privati?", "Sì: la conversione avviene nel browser e nessun file viene caricato su un server."]]).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+    $("#seoBody").innerHTML = `<h2>${esc(nm)} — come funziona</h2><p>${esc(intro)}</p><h3>Quando usarlo</h3><ul class="seo-bullets">${useCases.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><h3>Limiti da sapere</h3><p>${esc(limits)}</p><h3>Domande frequenti</h3>${faqs}`;
     const sibs = VARIANTS.filter((x) => x.parent === tool.id && x.slug !== v.slug).slice(0, 4);
     const relTiles = [`<a class="tile" href="/${tool.id}"><span class="tile-ico">${ICONS[tool.icon]}</span><span class="tile-name">${esc(tool.name)}</span><span class="tile-go">Apri →</span></a>`,
       ...sibs.map((x) => `<a class="tile" href="/${x.slug}"><span class="tile-ico">${ICONS[tool.icon]}</span><span class="tile-name">${esc(variantName(x))}</span><span class="tile-go">Apri →</span></a>`)].join("");
@@ -1321,6 +1328,7 @@ function setupConv() {
 $("#convRun").addEventListener("click", async () => {
   const btn = $("#convRun"); if (!convFiles.length) return;
   btn.disabled = true; btn.classList.add("loading"); $("#convRunLabel").textContent = "Creazione…";
+  convResultUrls.forEach((u) => URL.revokeObjectURL(u)); convResultUrls = [];
   $("#convResults").innerHTML = ""; $("#convStatus").textContent = "";
   try {
     const { PDFDocument } = await getPdfLib();
@@ -1343,6 +1351,7 @@ $("#convRun").addEventListener("click", async () => {
     const bytes = await out.save();
     const name = (sanitize($("#convName").value) || "immagini-in-pdf") + ".pdf";
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    convResultUrls.push(url);
     const a = document.createElement("a"); a.className = "result"; a.href = url; a.download = name;
     a.innerHTML = `<span class="res-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l4 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v4h4"/></svg></span><span class="res-txt"><b>${esc(name)}</b><small>${fmtSize(bytes.byteLength)} · ${out.getPageCount()} pagine</small></span><span class="res-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg> Scarica</span>`;
     $("#convResults").appendChild(a);
@@ -1651,6 +1660,7 @@ function fullHtmlDoc(md) {
 function setupCalc(kind) {
   const conf = CALCS[kind];
   const box = $("#calcFields"), out = $("#calcOut");
+  let calcUrls = [];
   box.innerHTML = conf.fields.map((f) => {
     if (f.type === "textarea") return `<label class="field"><span>${esc(f.label)}</span><textarea id="calc-${f.id}" class="calc-textarea" rows="7" placeholder="Incolla o scrivi qui il tuo testo…" autocomplete="off"></textarea></label>`;
     return f.type === "select"
@@ -1671,15 +1681,19 @@ function setupCalc(kind) {
     labelUpdate();
     const vals = {};
     conf.fields.forEach((f) => vals[f.id] = $("#calc-" + f.id).value);
+    calcUrls.forEach((u) => URL.revokeObjectURL(u));
+    calcUrls = [];
     out.innerHTML = conf.calc(vals).map(([k, v]) => {
       if (v === "") return `<p class="calc-msg">${esc(k)}</p>`;
       if (kind === "case") {
         const url = URL.createObjectURL(new Blob([v], { type: "text/plain;charset=utf-8" }));
+        calcUrls.push(url);
         return `<div class="calc-row"><span>Testo convertito</span><code class="md-code">${esc(v)}</code></div><div class="calc-row"><span>Download</span><a class="btn small" href="${url}" download="testo-convertito.txt">Scarica .txt</a></div>`;
       }
       if (kind === "markdown") {
         const html = '<!doctype html>\n<html lang="it">\n<head>\n<meta charset="utf-8">\n<title>Mia pagina</title>\n</head>\n<body>\n' + v + '\n</body>\n</html>';
         const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+        calcUrls.push(url);
         return `<div class="calc-row"><span>Anteprima HTML</span><a class="btn small" href="${url}" download="pagina.html">Scarica pagina.html</a></div><div class="calc-row"><span>Codice</span><code class="md-code">${esc(v)}</code></div>`;
       }
       return `<div class="calc-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
@@ -1728,6 +1742,7 @@ function setupHtml() {
   };
 }
 function setupTextWord() {
+  let lastDocUrl = null;
   $("#twBtn").onclick = async () => {
     const btn = $("#twBtn");
     const title = sanitize($("#twTitle").value);
@@ -1736,6 +1751,7 @@ function setupTextWord() {
     if (!text.trim()) { toast("Scrivi prima il testo"); return; }
     btn.disabled = true; btn.classList.add("loading");
     $("#twBtnLabel").textContent = "Creazione…";
+    if (lastDocUrl) { URL.revokeObjectURL(lastDocUrl); lastDocUrl = null; }
     res.innerHTML = "";
     const items = [];
     if (title) items.push({ text: title, style: "title" });
@@ -1749,6 +1765,7 @@ function setupTextWord() {
     const blob = await docxBlob(items);
     const name = (title || "documento") + ".docx";
     const url = URL.createObjectURL(blob);
+    lastDocUrl = url;
     const a = document.createElement("a"); a.className = "result"; a.href = url; a.download = name;
     a.innerHTML = `<span class="res-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l4 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v4h4"/></svg></span><span class="res-txt"><b>${esc(name)}</b><small>${fmtSize(blob.size)}</small></span><span class="res-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg> Scarica</span>`;
     res.appendChild(a);

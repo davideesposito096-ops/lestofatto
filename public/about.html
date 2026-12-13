@@ -4,45 +4,80 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="index, follow" />
-    <meta name="description" content="LestoFatto: strumenti gratuiti che lavorano nel browser. PDF, immagini, codici QR, password e calcolatori senza registrazione e senza invio di file a server." />
+    <meta name="description" content="LestoFatto è un progetto personale italiano con strumenti gratuiti che lavorano nel browser, senza account e senza invio dei file." />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="canonical" href="https://lestofatto.it/about" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LestoFatto" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:title" content="Chi siamo — LestoFatto" />
+    <meta property="og:description" content="LestoFatto è un progetto personale italiano con strumenti gratuiti che lavorano nel browser, senza account e senza invio dei file." />
+    <meta property="og:url" content="https://lestofatto.it/about" />
+    <meta property="og:image" content="https://lestofatto.it/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Chi siamo — LestoFatto" />
+    <meta name="twitter:description" content="LestoFatto è un progetto personale italiano con strumenti gratuiti che lavorano nel browser, senza account e senza invio dei file." />
+    <meta name="twitter:image" content="https://lestofatto.it/og.png" />
     <title>Chi siamo — LestoFatto</title>
     <style>
-      *{box-sizing:border-box}
-      body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#14141f;background:#f7f7fb;line-height:1.65}
-      .nav{max-width:800px;margin:0 auto;padding:22px 18px;font-weight:800}
-      .nav a{color:#14141f;text-decoration:none}
-      .nav b{color:#e5322d}
-      main{max-width:800px;margin:0 auto;padding:10px 18px 70px}
-      h1{font-size:32px;letter-spacing:-.02em}
-      h2{margin-top:30px;font-size:20px}
-      p,li{color:#3d4152}
-      a.back{color:#e5322d;font-weight:700;text-decoration:none}
-    </style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#14141f;background:#f7f7fb;line-height:1.65}
+.nav{max-width:880px;margin:0 auto;padding:22px 18px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.04em;text-decoration:none;color:#14141f}
+.brand b{color:#c81d18}
+.links{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;font-weight:600;color:#5d6270}
+.links a{text-decoration:none;color:inherit}
+.links a:hover{color:#c81d18}
+main{max-width:820px;margin:0 auto;padding:8px 18px 50px}
+h1{font-size:34px;letter-spacing:-.03em;line-height:1.15;margin:24px 0 8px}
+h2{font-size:20px;margin:30px 0 10px}
+p,li{color:#3d4152}
+a{color:#c81d18}
+.updated{color:#6b6f7e;font-size:14px;margin-top:0}
+.card{background:#fff;border:1px solid #ececf2;border-radius:18px;padding:22px;box-shadow:0 16px 40px -24px rgba(20,20,40,.25);margin:24px 0}
+.mail{font-size:22px;font-weight:800;margin:6px 0}
+.mail a{color:#c81d18;text-decoration:none}
+.note{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:14px 16px;color:#7c2d12}
+footer{max-width:880px;margin:0 auto;padding:22px 18px 40px;border-top:1px solid #e5e7ee;color:#6b6f7e;font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer nav{display:flex;flex-wrap:wrap;gap:12px}
+footer a{color:inherit;text-decoration:none}
+footer a:hover{color:#c81d18}
+@media(max-width:640px){h1{font-size:29px}.nav{align-items:flex-start}.links{gap:10px;font-size:13px}}
+</style>
   </head>
   <body>
-    <header class="nav"><a href="/">Lesto<b>Fatto</b></a></header>
-    <main>
-      <h1>Chi siamo</h1>
-      <p>Ultimo aggiornamento: dicembre 2026.</p>
-      <p>LestoFatto è una piccola raccolta di strumenti gratuiti per il lavoro quotidiano: unire e dividere PDF, comprimere documenti e immagini, creare codici QR, generare password sicure e fare calcoli rapidi come IMC, percentuali, IVA e rata del mutuo.</p>
-      <h2>La nostra idea</h2>
-      <p>Molti strumenti online chiedono di caricare i tuoi file su un server sconosciuto, creano un account, mettono limiti gratuiti o fanno attendere in coda. Noi pensiamo che non serva: i browser moderni sono abbastanza potenti da elaborare PDF e immagini in autonomia. Per questo tutti gli strumenti di LestoFatto lavorano solo sul tuo dispositivo.</p>
-      <h2>Cosa significa per te</h2>
-      <ul>
-        <li><strong>Privacy vera:</strong> i file non lasciano mai il tuo computer o telefono.</li>
-        <li><strong>Nessuna attesa:</strong> niente caricamenti, niente code, niente limiti.</li>
-        <li><strong>Gratis davvero:</strong> nessun account, nessuna registrazione, nessun costo.</li>
-        <li><strong>Da ogni dispositivo:</strong> computer, tablet e telefono.</li>
-      </ul>
-      <h2>Come ci finanziamo</h2>
-      <p>Il sito è gratuito per chi lo usa. Mostra annunci pubblicitari tramite Google AdSense: sono loro a coprire i costi di gestione. Gli annunci non cambiano il funzionamento degli strumenti e non raccolgono i tuoi file. Le regole sono descritte nella <a href="/privacy">Privacy Policy</a> e nella <a href="/cookies">Cookie Policy</a>.</p>
-      <h2>Licenze del software</h2>
-      <p>LestoFatto usa librerie libere: pdf-lib (MIT), pdf.js (Apache-2.0), JSZip (MIT o GPL-3.0), qrcode-generator (MIT), fontkit (MIT) e @ffmpeg/ffmpeg (MIT). I font DejaVu usati per l'EPUB hanno licenza libera Bitstream Vera: il testo è nel file <a href="/fonts/LICENSE-DejaVu.txt">LICENSE-DejaVu.txt</a>.</p>
-      <p>La conversione audio e video usa FFmpeg compilato in WebAssembly (@ffmpeg/core). Questa compilazione contiene componenti con licenza GNU GPL v2, per esempio libx264. Il codice sorgente è su <a href="https://github.com/ffmpegwasm/ffmpeg.wasm" rel="noopener">github.com/ffmpegwasm/ffmpeg.wasm</a> e il testo completo della licenza è nel file <a href="/ff/LICENSE-FFmpeg.txt">LICENSE-FFmpeg.txt</a>.</p>
-      <h2>Titolare del sito</h2>
-      <p>Il titolare di questo sito è il gestore di LestoFatto, raggiungibile all'indirizzo <a href="mailto:davideesposito096@gmail.com">davideesposito096@gmail.com</a>. Per domande su privacy e dati personali scrivi a questo indirizzo.</p>
-      <p><a class="back" href="/">← Torna alla home</a></p>
-    </main>
+<header class="nav">
+  <a class="brand" href="/">Lesto<b>Fatto</b></a>
+  <nav class="links" aria-label="Informazioni legali">
+    <a href="/#strumenti">Strumenti</a><a href="/privacy">Privacy</a><a href="/cookies">Cookie</a><a href="/terms">Termini</a><a href="/about">Chi siamo</a><a href="/contact">Contatti</a>
+  </nav>
+</header>
+<main>
+
+<h1>Chi siamo</h1>
+<p class="updated">Ultimo aggiornamento: dicembre 2026.</p>
+<p>LestoFatto è un progetto personale italiano che raccoglie strumenti gratuiti per il lavoro quotidiano: unire e dividere PDF, comprimere documenti e immagini, convertire formati, creare codici QR, generare password e fare calcoli rapidi.</p>
+<h2>La nostra idea</h2>
+<p>Molti strumenti online chiedono di caricare i file su un server sconosciuto, creare un account, imporre limiti o fare attendere in coda. LestoFatto sfrutta le capacità del browser: i file vengono elaborati sul dispositivo e non vengono inviati al gestore.</p>
+<h2>Cosa significa per te</h2>
+<ul>
+  <li><strong>Privacy:</strong> i file non lasciano il tuo computer o telefono.</li>
+  <li><strong>Nessuna attesa:</strong> niente caricamenti o code per l'elaborazione.</li>
+  <li><strong>Gratis:</strong> nessun account, nessuna registrazione, nessun costo.</li>
+  <li><strong>Da ogni dispositivo:</strong> computer, tablet e telefono.</li>
+</ul>
+<h2>Come si finanzia</h2>
+<p>Il progetto è gratuito. Alla data attuale non sono attivi annunci pubblicitari. Se in futuro saranno attivati, saranno gestiti tramite Google AdSense e descritti nella Privacy Policy e nella Cookie Policy. Gli annunci non daranno accesso ai tuoi file.</p>
+<h2>Licenze del software</h2>
+<p>LestoFatto usa librerie libere: pdf-lib (MIT), pdf.js (Apache-2.0), JSZip (MIT o GPL-3.0), qrcode-generator (MIT), fontkit (MIT) e @ffmpeg/ffmpeg (MIT). I font DejaVu usati per l'EPUB hanno licenza libera Bitstream Vera: il testo è nel file <a href="/fonts/LICENSE-DejaVu.txt">LICENSE-DejaVu.txt</a>.</p>
+<p>La conversione audio e video usa FFmpeg compilato in WebAssembly (@ffmpeg/core). Questa compilazione contiene componenti con licenza GNU GPL v2, per esempio libx264. Il codice sorgente è su <a href="https://github.com/ffmpegwasm/ffmpeg.wasm" rel="noopener">github.com/ffmpegwasm/ffmpeg.wasm</a> e il testo completo della licenza è nel file <a href="/ff/LICENSE-FFmpeg.txt">LICENSE-FFmpeg.txt</a>.</p>
+<h2>Contatti</h2>
+<p>Per informazioni, segnalazioni o richieste relative al sito: <a href="mailto:lestofatto@gmail.com">lestofatto@gmail.com</a>.</p>
+
+</main>
+<footer>
+  <nav aria-label="Link del sito"><a href="/">Home</a><a href="/privacy">Privacy</a><a href="/cookies">Cookie</a><a href="/terms">Termini</a><a href="/about">Chi siamo</a><a href="/contact">Contatti</a></nav>
+  <span>© 2026 LestoFatto</span>
+</footer>
   </body>
 </html>

@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{
-  --red:#e5322d; --red2:#ff6b5e; --ink:#14141f; --muted:#6b6f7e;
+  --red:#e5322d; --red-text:#c81d18; --red2:#ff6b5e; --ink:#14141f; --muted:#6b6f7e;
   --card:#ffffff; --line:#ececf2; --bg:#f7f7fb;
   --shadow:0 20px 50px -12px rgba(20,20,40,.18);
   --radius:20px;
@@ -27,7 +27,7 @@ button{font:inherit}
 /* nav */
 .nav{position:sticky;top:12px;z-index:20;margin:14px auto 0;max-width:1060px;width:calc(100% - 32px);display:flex;align-items:center;gap:18px;padding:10px 14px 10px 18px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 30px -12px rgba(20,20,40,.15)}
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:-.04em}
-.logo b{color:var(--red);margin-left:-.32em}
+.logo b{color:var(--red-text);margin-left:-.32em}
 .logo-mark{width:32px;height:32px;display:grid;place-items:center;background:linear-gradient(135deg,var(--red),var(--red2));border-radius:10px;box-shadow:0 6px 14px -4px rgba(229,50,45,.6)}
 .logo-mark svg{width:18px;height:18px}
 .logo-mark-img{width:32px;height:32px;border-radius:9px;box-shadow:0 6px 14px -4px rgba(229,50,45,.45)}
@@ -54,7 +54,7 @@ main{max-width:1060px;margin:0 auto;padding:0 16px}
 .pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--muted);box-shadow:0 4px 14px -6px rgba(20,20,40,.15)}
 .pill .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 1.8s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.05;letter-spacing:-.03em;margin:20px 0 14px;font-weight:900}
+.hero h1,.hero .hero-title{font-size:clamp(38px,6vw,64px);line-height:1.05;letter-spacing:-.03em;margin:20px 0 14px;font-weight:900}
 .grad{background:linear-gradient(90deg,var(--red),#ff8a5e,#f59e0b,var(--red));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
 .sub{color:var(--muted);font-size:clamp(15px,2.4vw,19px);line-height:1.55;margin:0}
@@ -64,7 +64,7 @@ main{max-width:1060px;margin:0 auto;padding:0 16px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 
 /* drop zone */
-.tool{margin:10px 0 70px}
+.tool{margin:10px 0 70px;scroll-margin-top:92px}
 .drop{background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border:2.5px dashed #d6d6e2;border-radius:28px;padding:56px 24px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s,transform .2s;box-shadow:var(--shadow)}
 .drop:hover{border-color:#ff8f88}
 .drop:focus-visible{outline:3px solid #ff8f88;outline-offset:3px}
@@ -165,12 +165,12 @@ footer small{font-size:12px}
 .tile-ico svg{width:26px;height:26px}
 .tile-name{font-weight:800;font-size:17px;letter-spacing:-.01em}
 .tile-desc{color:var(--muted);font-size:14px;line-height:1.5}
-.tile-go{color:var(--red);font-weight:700;font-size:14px;margin-top:4px}
+.tile-go{color:var(--red-text);font-weight:700;font-size:14px;margin-top:4px}
 .empty{color:var(--muted);text-align:center;padding:30px 0;font-weight:600}
 
 /* ---- tool page ---- */
-.tool{margin:6px 0 60px;animation:pop .35s cubic-bezier(.22,1,.36,1)}
-.back{background:none;border:0;color:var(--red);font-weight:700;cursor:pointer;font-size:15px;padding:6px 0 10px;transition:.18s}
+.tool{margin:6px 0 60px;scroll-margin-top:92px;animation:pop .35s cubic-bezier(.22,1,.36,1)}
+.back{background:none;border:0;color:var(--red-text);font-weight:700;cursor:pointer;font-size:15px;padding:6px 0 10px;transition:.18s}
 .back:hover{transform:translateX(-3px)}
 .tool-title{font-size:clamp(28px,4.5vw,40px);letter-spacing:-.02em;margin:4px 0 6px}
 .tool-desc{color:var(--muted);margin:0 0 22px;font-size:16px}
@@ -206,7 +206,7 @@ footer nav a:hover{color:var(--red)}
 .calc-row:last-child{border-bottom:0}
 .calc-row span{color:var(--muted);font-weight:600;font-size:14px}
 .calc-row b{font-size:clamp(16px,3vw,21px);letter-spacing:-.01em;text-align:right}
-.calc-msg{color:var(--red);font-weight:700;padding:12px 0}
+.calc-msg{color:var(--red-text);font-weight:700;padding:12px 0}
 
 /* options + results */
 .options{margin-top:18px}
@@ -268,3 +268,14 @@ footer nav a:hover{color:var(--red)}
 .md-code{word-break:break-word;white-space:pre-wrap;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.5}
 
 footer nav{flex-wrap:wrap}
+
+/* Mobile: lascia spazio alla barra sticky sopra il pulsante "Tutti gli strumenti" */
+@media(max-width:640px){.tool{padding-top:26px;scroll-margin-top:96px}.tool .back{margin-top:4px}}
+
+/* Riserva l'altezza della griglia prima del render JS: evita il layout shift
+   della sezione successiva sui desktop. Si azzera quando si filtra. */
+@media(min-width:1101px){#tiles{min-height:2672px}}
+@media(min-width:951px) and (max-width:1100px){#tiles{min-height:2714px}}
+@media(min-width:801px) and (max-width:950px){#tiles{min-height:3022px}}
+@media(min-width:701px) and (max-width:800px){#tiles{min-height:3190px}}
+#tiles.filtered{min-height:0!important}

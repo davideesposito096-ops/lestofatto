@@ -26,6 +26,7 @@
   <url><loc>https://lestofatto.it/cookies</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <url><loc>https://lestofatto.it/about</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <url><loc>https://lestofatto.it/contact</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://lestofatto.it/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://lestofatto.it/convert-audio</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
   <url><loc>https://lestofatto.it/convert-video</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
   <url><loc>https://lestofatto.it/zip-tool</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
@@ -53,8 +54,6 @@
   <url><loc>https://lestofatto.it/jpg-in-png</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://lestofatto.it/png-in-webp</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://lestofatto.it/jpg-in-webp</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://lestofatto.it/png-in-svg</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://lestofatto.it/jpg-in-svg</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://lestofatto.it/pdf-in-png</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://lestofatto.it/comprimi-jpg</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://lestofatto.it/comprimi-png</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -64,7 +63,4 @@
   <url><loc>https://lestofatto.it/testo-in-maiuscolo</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://lestofatto.it/testo-in-minuscolo</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://lestofatto.it/testo-titolo</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://lestofatto.it/testo-camelcase</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://lestofatto.it/testo-snake-case</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://lestofatto.it/testo-kebab-case</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
