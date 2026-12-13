@@ -62,7 +62,7 @@ const TOOLS = [
   { id: "pdf-to-word", cat: "documenti", name: "PDF in Word", desc: "Estrai il testo dal PDF e crea un documento Word modificabile.", icon: "doc", kind: "files", accept: ".pdf,application/pdf", multiple: false, drop: "Trascina qui il PDF", run: "Crea documento Word", out: "documento-word", action: "pdfToWord" },
   { id: "pdf-to-ppt", cat: "documenti", name: "PDF in presentazione", desc: "Ogni pagina del PDF diventa una diapositiva con immagine e testo.", icon: "ppt", kind: "files", accept: ".pdf,application/pdf", multiple: false, drop: "Trascina qui il PDF", run: "Crea presentazione", out: "presentazione", action: "pdfToPpt" },
   { id: "pdf-to-excel", cat: "documenti", name: "PDF in Excel", desc: "Tabelle e righe di testo dal PDF in un foglio Excel.", icon: "xls", kind: "files", accept: ".pdf,application/pdf", multiple: false, drop: "Trascina qui il PDF", run: "Crea foglio Excel", out: "foglio-excel", action: "pdfToExcel" },
-  { id: "convert-image", cat: "immagini", name: "Converti immagine", desc: "WEBP, AVIF, SVG, PNG e JPG tra loro: scegli PNG, JPG, WebP o SVG.", icon: "imgc", kind: "files", accept: "image/png,image/jpeg,image/webp,image/avif,image/svg+xml,.avif,.svg,.heic,.heif", multiple: true, drop: "Trascina qui le immagini", run: "Converti le immagini", out: "immagine-convertita", action: "convertImg" },
+  { id: "convert-image", cat: "immagini", name: "Converti immagine", desc: "JPG, PNG, WebP, AVIF e SVG in ingresso; scegli JPG, PNG, WebP o SVG in uscita.", icon: "imgc", kind: "files", accept: "image/png,image/jpeg,image/webp,image/avif,image/svg+xml,.avif,.svg", multiple: true, drop: "Trascina qui le immagini", run: "Converti le immagini", out: "immagine-convertita", action: "convertImg" },
   { id: "markdown-html", cat: "documenti", name: "Markdown in HTML", desc: "Scrivi in Markdown e scarica la pagina HTML pronta.", icon: "md", kind: "calc", calc: "markdown" },
   { id: "html-pdf", cat: "documenti", name: "HTML in PDF", desc: "Incolla il codice HTML e stampalo come PDF dal browser.", icon: "html", kind: "html" },
   { id: "text-word", cat: "documenti", name: "Testo in Word", desc: "Scrivi il testo qui e scaricalo come documento Word.", icon: "textw", kind: "textword" },
@@ -75,12 +75,12 @@ const TOOLS = [
   { id: "vat", cat: "utilita", name: "Calcolatore IVA", desc: "Da netto a lordo e da lordo a netto, con aliquota a scelta.", icon: "vat", kind: "calc", calc: "vat" },
   { id: "word-counter", cat: "utilita", name: "Conta parole", desc: "Parole, caratteri, frasi e tempo di lettura del tuo testo.", icon: "words", kind: "calc", calc: "words" },
   { id: "percentage", cat: "utilita", name: "Calcolatore percentuali", desc: "Percentuale di un numero, variazioni e sconti.", icon: "percent", kind: "calc", calc: "percentage" },
-  { id: "convert-audio", cat: "audio", name: "Converti audio", desc: "M4A, WAV, OGG e OPUS in MP3 o WAV, e MP3 in OGG. Nel browser.", icon: "audio", kind: "files", accept: "audio/*,.m4a,.wav,.mp3,.ogg,.opus,.flac,.aac", acceptKind: "audio", multiple: true, drop: "Trascina qui i file audio", run: "Converti l'audio", out: "audio-convertito", action: "convertAudio" },
-  { id: "convert-video", cat: "video", name: "Converti video", desc: "MP4 e MOV in MP3, WAV, GIF o MP4. Nel browser, senza server.", icon: "video", kind: "files", accept: "video/*,.mp4,.mov,.webm,.mkv,.avi", acceptKind: "video", multiple: false, drop: "Trascina qui il video", run: "Converti il video", out: "video-convertito", action: "convertVideo" },
+  { id: "convert-audio", cat: "audio", name: "Converti audio", desc: "M4A, WAV, MP3, OGG, OPUS, FLAC e AAC in MP3, WAV o OGG. Nel browser.", icon: "audio", kind: "files", accept: "audio/*,.m4a,.wav,.mp3,.ogg,.opus,.flac,.aac", acceptKind: "audio", multiple: true, drop: "Trascina qui i file audio", run: "Converti l'audio", out: "audio-convertito", action: "convertAudio" },
+  { id: "convert-video", cat: "video", name: "Converti video", desc: "MP4, MOV, WebM, MKV e AVI in MP3, WAV, GIF o MP4. Nel browser, senza server.", icon: "video", kind: "files", accept: "video/*,.mp4,.mov,.webm,.mkv,.avi", acceptKind: "video", multiple: false, drop: "Trascina qui il video", run: "Converti il video", out: "video-convertito", action: "convertVideo" },
   { id: "zip-tool", cat: "archivi", name: "Comprimi ed estrai ZIP", desc: "Crea un archivio ZIP dai tuoi file, oppure estrai un ZIP già pronto.", icon: "zip", kind: "files", accept: "", acceptKind: "any", multiple: true, drop: "Trascina qui i file", run: "Comprimi in ZIP", out: "archivio", action: "zipTool" },
   { id: "epub-to-pdf", cat: "documenti", name: "EPUB in PDF", desc: "Il testo di un ebook EPUB diventa un PDF leggibile. Nel browser.", icon: "epub", kind: "files", accept: ".epub", acceptKind: "epub", multiple: false, drop: "Trascina qui il file EPUB", run: "Crea PDF dall'EPUB", out: "ebook-pdf", action: "epubToPdf" },
   { id: "pdf-to-epub", cat: "documenti", name: "PDF in EPUB (ebook)", desc: "Il testo del PDF diventa un ebook EPUB per lettori ed app.", icon: "epub", kind: "files", accept: ".pdf,application/pdf", multiple: false, drop: "Trascina qui il PDF", run: "Crea ebook EPUB", out: "ebook", action: "pdfToEpub" },
-  { id: "pdf-to-jpg", cat: "immagini", name: "PDF in JPG", desc: "Ogni pagina del PDF diventa un’immagine JPG ad alta qualità.", icon: "imgc", kind: "files", accept: ".pdf,application/pdf", multiple: false, drop: "Trascina qui il PDF", run: "Converti in JPG", out: "pagina", action: "pdfToJpg" },
+  { id: "pdf-to-jpg", cat: "immagini", name: "PDF in JPG", desc: "Ogni pagina del PDF diventa un’immagine JPG o PNG ad alta qualità.", icon: "imgc", kind: "files", accept: ".pdf,application/pdf", multiple: false, drop: "Trascina qui il PDF", run: "Converti in JPG", out: "pagina", action: "pdfToJpg" },
   { id: "font-case", cat: "utilita", name: "Converti caratteri", desc: "Maiuscolo, minuscolo, Titolo, camelCase e altro. Con download.", icon: "fontcase", kind: "calc", calc: "case" },
 ];
 
@@ -152,16 +152,16 @@ const TOOL_META = {
   "pdf-to-word": { title: "PDF in Word gratis online — LestoFatto", desc: "Converti un PDF in documento Word modificabile: il testo viene estratto e impaginato nel browser. Gratis, senza server." },
   "pdf-to-ppt": { title: "PDF in PowerPoint gratis — LestoFatto", desc: "Ogni pagina del PDF diventa una diapositiva con immagine e testo. Presentazione .pptx creata nel browser, gratis." },
   "pdf-to-excel": { title: "PDF in Excel gratis online — LestoFatto", desc: "Righe di testo e tabelle dal PDF in un foglio Excel .xlsx, gratis nel browser. I file restano sul tuo computer." },
-  "convert-image": { title: "Converti immagine WEBP AVIF SVG PNG JPG gratis — LestoFatto", desc: "Converti WEBP, AVIF, SVG, PNG e JPG tra loro: PNG, JPG, WebP o SVG, gratis nel browser. Nessun invio a server." },
+  "convert-image": { title: "Converti immagine JPG PNG WebP SVG gratis — LestoFatto", desc: "Converti JPG, PNG, WebP, AVIF e SVG in JPG, PNG, WebP o SVG, gratis nel browser. Le foto HEIC vanno prima salvate come JPG." },
   "markdown-html": { title: "Markdown in HTML gratis — LestoFatto", desc: "Scrivi in Markdown e scarica la pagina HTML pronta, con anteprima in tempo reale. Gratis nel browser." },
   "html-pdf": { title: "HTML in PDF gratis online — LestoFatto", desc: "Incolla il codice HTML e salvalo come PDF dal browser con Ctrl+P. Gratis, senza server." },
   "text-word": { title: "Testo in Word gratis online — LestoFatto", desc: "Scrivi o incolla il testo e scaricalo come documento Word .docx, gratis nel browser." },
-  "convert-audio": { title: "Converti audio MP3 WAV OGG gratis — LestoFatto", desc: "M4A, WAV, OGG, OPUS in MP3 o WAV e MP3 in OGG, gratis nel browser con FFmpeg. Nessun invio a server." },
-  "convert-video": { title: "Converti video MP4 MOV in MP3 GIF gratis — LestoFatto", desc: "Estrai audio MP3/WAV da MP4 e MOV, crea GIF o converti in MP4, gratis nel browser senza server." },
+  "convert-audio": { title: "Converti audio MP3 WAV OGG gratis — LestoFatto", desc: "M4A, WAV, MP3, OGG, OPUS, FLAC e AAC in MP3, WAV o OGG, gratis nel browser con FFmpeg. Nessun invio a server." },
+  "convert-video": { title: "Converti video MP4 MOV WebM in MP3 GIF gratis — LestoFatto", desc: "Estrai audio MP3/WAV da MP4, MOV, WebM, MKV e AVI, crea GIF o converti in MP4, gratis nel browser senza server." },
   "zip-tool": { title: "Crea ed estrai file ZIP gratis — LestoFatto", desc: "Comprimi più file in un archivio ZIP o estrai un ZIP esistente, gratis nel browser. Privacy totale." },
   "epub-to-pdf": { title: "EPUB in PDF gratis online — LestoFatto", desc: "Converti il testo di un ebook EPUB in PDF leggibile, gratis nel browser. Senza server ne registrazione." },
   "pdf-to-epub": { title: "PDF in EPUB ebook gratis — LestoFatto", desc: "Trasforma il testo di un PDF in ebook EPUB per lettori ed app di lettura, gratis nel browser." },
-  "pdf-to-jpg": { title: "PDF in JPG gratis online — LestoFatto", desc: "Ogni pagina del PDF diventa un’immagine JPG ad alta qualità, gratis nel browser senza server." },
+  "pdf-to-jpg": { title: "PDF in JPG o PNG gratis online — LestoFatto", desc: "Ogni pagina del PDF diventa un’immagine JPG o PNG ad alta qualità, gratis nel browser senza server." },
   "font-case": { title: "Converti maiuscolo minuscolo gratis — LestoFatto", desc: "Trasforma il testo in MAIUSCOLO, minuscolo, Titolo, camelCase, snake_case e scarica il risultato." },
 };
 function setMeta(title, desc, path) {
@@ -355,7 +355,11 @@ function applyVariantPreset() {
   if (!currentVariant) return;
   if (currentVariant.select) {
     const el = $(currentVariant.select);
-    if (el) { el.value = currentVariant.value; el.disabled = true; }
+    if (el) {
+      el.value = currentVariant.value;
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      el.disabled = true;
+    }
   }
   if (currentVariant.zipMode) {
     const r = document.querySelector(`input[name=zipMode][value="${currentVariant.zipMode}"]`);
@@ -407,11 +411,18 @@ function buildOptions(tool) {
   }
   if (tool.action === "pdfToJpg") {
     box.innerHTML = `<label class="field"><span>Formato di ogni pagina</span><select id="pdfImgFormat"><option value="image/jpeg">JPG — file più leggero</option><option value="image/png">PNG — senza perdita</option></select></label>`;
+    // Il pulsante deve nominare il formato scelto, non sempre JPG.
+    const updatePdfImgLabel = () => {
+      $("#runLabel").textContent = $("#pdfImgFormat").value === "image/png" ? "Converti in PNG" : "Converti in JPG";
+    };
+    $("#pdfImgFormat").addEventListener("change", updatePdfImgLabel);
+    updatePdfImgLabel();
   }
   if (tool.action === "convertImg") {
     box.innerHTML = `<div class="opts-row">
-      <label class="field"><span>Formato: JPG, PNG o WebP</span><select id="cvFormat"><option value="image/png">PNG — senza perdita</option><option value="image/jpeg">JPG — più leggero</option><option value="image/webp">WebP — moderno</option><option value="image/svg+xml">SVG — contiene l’immagine (non vettoriale)</option></select></label>
-      <label class="field"><span>Qualità (solo JPG e WebP)</span><input id="cvQuality" type="range" min="10" max="100" value="90" /><b id="cvQualityVal">90%</b></label></div>`;
+      <label class="field"><span>Formato di uscita: JPG, PNG, WebP o SVG</span><select id="cvFormat"><option value="image/png">PNG — senza perdita</option><option value="image/jpeg">JPG — più leggero</option><option value="image/webp">WebP — moderno</option><option value="image/svg+xml">SVG — contiene l’immagine (non vettoriale)</option></select></label>
+      <label class="field"><span>Qualità (solo JPG e WebP)</span><input id="cvQuality" type="range" min="10" max="100" value="90" /><b id="cvQualityVal">90%</b></label></div>
+    <p class="hint">In ingresso: JPG, PNG, WebP, AVIF e SVG. Le foto HEIC non sono leggibili dal browser: salvale prima come JPG.</p>`;
     const r = box.querySelector("#cvQuality");
     r.addEventListener("input", () => box.querySelector("#cvQualityVal").textContent = r.value + "%");
   }
@@ -589,7 +600,9 @@ $("#run").addEventListener("click", async () => {
     btn.disabled = false; btn.classList.remove("loading");
     $("#runLabel").textContent = currentTool.action === "zipTool" && document.querySelector("input[name=zipMode]:checked")?.value === "extract"
       ? "Estrai i file"
-      : currentTool.run;
+      : currentTool.action === "pdfToJpg"
+        ? ($("#pdfImgFormat")?.value === "image/png" ? "Converti in PNG" : "Converti in JPG")
+        : currentTool.run;
   }
 });
 

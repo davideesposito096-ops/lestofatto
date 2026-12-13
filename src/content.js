@@ -476,15 +476,15 @@ export const CONTENT = {
   },
   "convert-image": {
     "how": [
-      "Cambiare formato a un'immagine è un bisogno quotidiano: una foto PNG pesante da inviare via email diventa JPG leggero, un logo serve in PNG per il sito, una foto va in WebP per le pagine web moderne. Questo strumento converte tra JPG, PNG e WebP, in una volta sola per tante immagini.",
+      "Cambiare formato a un'immagine è un bisogno quotidiano: una foto PNG pesante da inviare via email diventa JPG leggero, un logo serve in PNG per il sito, una foto va in WebP per le pagine web moderne. Questo strumento converte JPG, PNG, WebP, AVIF e SVG in JPG, PNG, WebP o SVG, in una volta sola per tante immagini. Le foto HEIC non sono leggibili dal browser: vanno prima salvate come JPG.",
       "Scegli il formato di uscita e la qualità per JPG e WebP. Il PNG conserva ogni dettaglio ma pesa di più; il JPG è leggero e ideale per le foto; il WebP è il miglior compromesso moderno. Le dimensioni in pixel restano invariate.",
       "Tutto avviene nel browser: le immagini non vengono caricate da nessuna parte. Puoi convertirne molte insieme e scaricarle una a una, con il nome che scegli tu. Funziona su computer, tablet e telefono.",
-      "Ogni formato ha un suo scopo: il PNG non perde qualità ma pesa di più, il JPG è leggero e adatto a foto e web, il WebP è moderno e leggero, l'SVG è vettoriale e scalabile. Ricorda che l'SVG creato qui contiene l'immagine incorporata: non è un disegno vettoriale vero, quindi non si ingrandisce senza sgranare come un logo vettoriale."
+      "Ogni formato ha un suo scopo: il PNG non perde qualità ma pesa di più, il JPG è leggero e adatto a foto e web, il WebP è moderno e leggero, lo SVG è vettoriale e scalabile. Ricorda che lo SVG creato qui contiene l'immagine incorporata: non è un disegno vettoriale vero, quindi non si ingrandisce senza sgranare come un logo vettoriale."
     ],
     "bullets": [
-      "Conversione tra JPG, PNG e WebP, anche in blocco.",
+      "Conversione tra JPG, PNG, WebP, AVIF e SVG in ingresso; uscita JPG, PNG, WebP o SVG.",
       "Qualità regolabile per JPG e WebP.",
-      "Dimensioni invariante: cambia solo il formato.",
+      "Dimensioni invariate: cambia solo il formato.",
       "Privacy totale, senza server."
     ],
     "faqs": [
@@ -730,15 +730,14 @@ export const CONTENT = {
   },
   "pdf-to-jpg": {
     "how": [
-      "Convertire le pagine di un PDF in immagini JPG serve per condividerle come foto, inserirle in presentazioni, allegarle a messaggi o stamparle come singole pagine. Ogni pagina diventa un'immagine ad alta risoluzione, pronta da scaricare.",
-      "Carichi il PDF e lo strumento rende ogni pagina come immagine JPG a risoluzione doppia rispetto allo schermo, con testo e grafica nitidi. Se il PDF ha più pagine ottieni un JPG per pagina, numerato in ordine.",
+      "Convertire le pagine di un PDF in immagini JPG o PNG serve per condividerle come foto, inserirle in presentazioni, allegarle a messaggi o stamparle come singole pagine. Ogni pagina diventa un'immagine ad alta risoluzione, pronta da scaricare.",
+      "Carichi il PDF e lo strumento rende ogni pagina come immagine JPG o PNG a risoluzione doppia rispetto allo schermo, con testo e grafica nitidi. Se il PDF ha più pagine ottieni un JPG o PNG per pagina, numerato in ordine.",
       "Tutto avviene nel browser: il documento non viene caricato da nessuna parte. È comodo per pagine singole, certificati, fatture visuali e documenti da mostrare in chat senza allegati pesanti.",
-      "Le pagine vengono rese a risoluzione elevata, così il JPG risultante è adatto alla stampa e alla condivisione in chat e social. Se il PDF ha molte pagine, ogni pagina diventa un file separato: numerazione progressiva inclusa nel nome. Per pagine solo da leggere a schermo, una risoluzione standard è più che sufficiente.",
-      "Le pagine vengono rese a risoluzione elevata, così il JPG risultante è adatto alla stampa e alla condivisione in chat e social. Se il PDF ha molte pagine, ogni pagina diventa un file separato: numerazione progressiva inclusa nel nome. Per pagine solo da leggere a schermo, una risoluzione standard è più che sufficiente."
+      "Le pagine vengono rese a risoluzione elevata, così il file immagine risultante è adatto alla stampa e alla condivisione in chat e social. Se il PDF ha molte pagine, ogni pagina diventa un file separato: numerazione progressiva inclusa nel nome. Per pagine solo da leggere a schermo, una risoluzione standard è più che sufficiente."
     ],
     "bullets": [
-      "Un’immagine JPG per pagina, ad alta risoluzione.",
-      "Nomi ordinati: pagina-1.jpg, pagina-2.jpg...",
+      "Un’immagine JPG o PNG per pagina, ad alta risoluzione.",
+      "Nomi ordinati: pagina-1.jpg (o .png), pagina-2.jpg...",
       "Elaborazione locale, documento al sicuro.",
       "Gratis, senza registrazione né limiti."
     ],
@@ -752,8 +751,8 @@ export const CONTENT = {
         "La risoluzione è fissa a 2x per un buon equilibrio tra nitidezza e peso."
       ],
       [
-        "Quanti JPG ottengo?",
-        "Uno per ogni pagina del PDF, scaricabili uno a uno."
+        "Quante immagini ottengo?",
+        "Un’immagine per ogni pagina del PDF, scaricabile una a una."
       ]
     ]
   },
