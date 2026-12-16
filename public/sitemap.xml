@@ -63,4 +63,9 @@
   <url><loc>https://lestofatto.it/testo-in-maiuscolo</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://lestofatto.it/testo-in-minuscolo</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://lestofatto.it/testo-titolo</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://lestofatto.it/png-in-svg</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://lestofatto.it/jpg-in-svg</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://lestofatto.it/testo-kebab-case</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://lestofatto.it/testo-snake-case</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://lestofatto.it/testo-camelcase</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
